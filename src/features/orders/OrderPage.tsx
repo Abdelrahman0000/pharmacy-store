@@ -1,0 +1,133 @@
+import { Link, useParams } from 'react-router-dom';
+import { archivedOrder } from './orderArchive';
+import { STATUS_FLOW, statusLabel } from './statusLabels';
+import { formatDateTime, formatMoney, formatWindow } from '../../lib/format';
+import { Price } from '../../components/Price';
+import { EmptyState } from '../../components/EmptyState';
+
+export function OrderPage() {
+  const { id } = useParams<{ id: string }>();
+  const order = archivedOrder(Number(id));
+
+  if (!order) {
+    return (
+      <div className="page">
+        <div className="container">
+          <EmptyState
+            title="الطلب غير موجود على هذا الجهاز"
+            body="سجل الطلبات محلي حاليًا، لذلك لا يظهر طلب أُنشئ من متصفح آخر."
+            action={
+              <Link to="/orders" className="btn btn--sm">
+                كل الطلبات
+              </Link>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const currentIndex = STATUS_FLOW.indexOf(order.status);
+
+  return (
+    <div className="page">
+      <div className="container container--wide">
+        <nav className="breadcrumbs" aria-label="مسار التصفح">
+          <Link to="/orders">طلباتي</Link>
+          <span className="breadcrumbs__sep">/</span>
+          <span aria-current="page" dir="ltr">
+            {order.orderNumber}
+          </span>
+        </nav>
+
+        <header className="page-head">
+          <h1>طلب {order.orderNumber}</h1>
+          <p>
+            {formatDateTime(order.placedAt)} · {statusLabel(order.status)} ·{' '}
+            {order.items.length} منتج
+          </p>
+        </header>
+
+        <div className="cart-page">
+          <div className="section-block">
+            <div className="panel">
+              <h2>متابعة الحالة</h2>
+              <div className="timeline">
+                {STATUS_FLOW.map((step, index) => (
+                  <div key={step} className="timeline__item">
+                    <span className={`timeline__dot${index <= currentIndex ? ' timeline__dot--current' : ''}`} />
+                    <div>
+                      <p className="timeline__title">{statusLabel(step)}</p>
+                      <p className="timeline__meta">
+                        {index < currentIndex
+                          ? 'تم'
+                          : index === currentIndex
+                            ? 'الحالة الحالية عند آخر تحديث'
+                            : 'لم تبدأ بعد'}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="summary__note">
+                الحالة المعروضة هي آخر حالة معروفة عند إنشاء الطلب. التحديث المباشر يحتاج نقطة «طلباتي» على
+                الخادم، وهي غير متاحة للعميل بعد.
+              </p>
+            </div>
+
+            <div className="panel">
+              <h2>المنتجات</h2>
+              <div className="cart-table">
+                {order.items.map((item) => (
+                  <div key={item.id} className="cart-table__row" style={{ gridTemplateColumns: '1fr auto auto' }}>
+                    <span className="cart-table__name">
+                      {item.productNameSnapshot}
+                      <span className="cart-table__meta"> × {item.quantity}</span>
+                    </span>
+                    <span className="small muted">{formatMoney(item.unitPrice)} ج.م</span>
+                    <Price value={item.totalPrice} size="sm" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <aside className="summary">
+            <h2>تفاصيل الطلب</h2>
+            <div className="summary__row">
+              <span>المجموع</span>
+              <span>{formatMoney(order.subtotal)} ج.م</span>
+            </div>
+            <div className="summary__row">
+              <span>التوصيل</span>
+              <span>{formatMoney(order.deliveryFee)} ج.م</span>
+            </div>
+            <div className="summary__row summary__row--total">
+              <span>الإجمالي</span>
+              <Price value={order.totalAmount} size="sm" />
+            </div>
+            {order.estimatedMinMinutes !== null || order.estimatedMaxMinutes !== null ? (
+              <p className="summary__note">
+                الوقت المتوقع: {formatWindow(order.estimatedMinMinutes, order.estimatedMaxMinutes)}
+              </p>
+            ) : null}
+            <div className="summary__note">
+              <p>
+                {order.recipientName} — <span dir="ltr">{order.recipientPhone}</span>
+              </p>
+              <p>
+                {order.addressSnapshot.street}، مبنى {order.addressSnapshot.buildingNumber}
+                {order.addressSnapshot.floor ? `، دور ${order.addressSnapshot.floor}` : ''}
+              </p>
+              <p>
+                {order.addressSnapshot.zone.name}، {order.addressSnapshot.zone.city}،{' '}
+                {order.addressSnapshot.zone.governorate}
+              </p>
+            </div>
+            {order.customerNotes ? <p className="summary__note">ملاحظات: {order.customerNotes}</p> : null}
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

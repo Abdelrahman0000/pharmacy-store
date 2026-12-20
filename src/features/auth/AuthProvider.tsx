@@ -1,0 +1,92 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { authApi, accountApi } from '../../lib/endpoints';
+import { TOKEN_KEY } from '../../lib/http';
+import type { AuthUser, Profile } from '../../types/api';
+import { flushGuestCart } from '../cart/guestCart';
+
+type AuthContextValue = {
+  token: string | null;
+  user: Profile | AuthUser | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => void;
+  refreshUser: () => void;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
+
+  const meQuery = useQuery({
+    queryKey: ['me', token],
+    queryFn: accountApi.me,
+    enabled: Boolean(token),
+    retry: false,
+    staleTime: 60_000,
+  });
+
+  const tokenRejected = meQuery.isError;
+
+  useEffect(() => {
+    if (tokenRejected) {
+      localStorage.removeItem(TOKEN_KEY);
+    }
+  }, [tokenRejected]);
+
+  const activeToken = tokenRejected ? null : token;
+
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const result = await authApi.login(email, password);
+      localStorage.setItem(TOKEN_KEY, result.accessToken);
+      setToken(result.accessToken);
+      queryClient.setQueryData(['me', result.accessToken], {
+        id: result.user.id,
+        name: result.user.name,
+        email: result.user.email,
+        phone: result.user.phone,
+        isActive: result.user.isActive,
+        isPhoneVerified: result.user.isPhoneVerified,
+      } satisfies Profile);
+      await flushGuestCart(queryClient);
+    },
+    [queryClient],
+  );
+
+  const logout = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    setToken(null);
+    queryClient.clear();
+  }, [queryClient]);
+
+  const refreshUser = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: ['me'] });
+  }, [queryClient]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      token: activeToken,
+      user: tokenRejected ? null : (meQuery.data ?? null),
+      isAuthenticated: Boolean(activeToken),
+      isLoading: Boolean(activeToken) && meQuery.isLoading,
+      login,
+      logout,
+      refreshUser,
+    }),
+    [activeToken, tokenRejected, meQuery.data, meQuery.isLoading, login, logout, refreshUser],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used inside AuthProvider');
+  }
+  return context;
+}

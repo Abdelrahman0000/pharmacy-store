@@ -1,0 +1,492 @@
+import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
+import {
+  branches,
+  products,
+  branchProductRows,
+  zones,
+  branchZoneRates,
+  demoUser,
+  demoAddress,
+} from './demo-data.mjs';
+
+const PORT = Number(process.env.PORT ?? 4000);
+
+const users = [structuredClone(demoUser)];
+const carts = new Map();
+const addresses = [structuredClone(demoAddress)];
+const orders = [];
+let orderCounter = 0;
+
+const branchProducts = branchProductRows.map(([branchId, productId, sellingPrice], index) => ({
+  id: index + 1,
+  branchId,
+  productId,
+  sellingPrice,
+  isAvailable: true,
+  branch: branches.find((branch) => branch.id === branchId),
+  product: products.find((product) => product.id === productId),
+}));
+
+const rates = branchZoneRates.map(([branchId, zoneId, service, fee, minMinutes, maxMinutes], index) => ({
+  id: index + 1,
+  branchId,
+  zoneId,
+  service,
+  fee,
+  minMinutes,
+  maxMinutes,
+  isActive: true,
+  branch: branches.find((branch) => branch.id === branchId),
+  zone: zones.find((zone) => zone.id === zoneId),
+}));
+
+function send(res, status, body) {
+  const payload = JSON.stringify(body ?? null);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, Idempotency-Key',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+  });
+  res.end(payload);
+}
+
+function readBody(req) {
+  return new Promise((resolve) => {
+    let data = '';
+    req.on('data', (chunk) => {
+      data += chunk;
+    });
+    req.on('end', () => {
+      if (!data) {
+        resolve({});
+        return;
+      }
+      try {
+        resolve(JSON.parse(data));
+      } catch {
+        resolve({});
+      }
+    });
+  });
+}
+
+function currentUser(req) {
+  const header = req.headers.authorization ?? '';
+  if (!header.startsWith('Bearer demo-')) {
+    return null;
+  }
+  const id = Number(header.replace('Bearer demo-', ''));
+  return users.find((user) => user.id === id) ?? null;
+}
+
+function publicUser(user) {
+  const { password, ...rest } = user;
+  return rest;
+}
+
+function cartFor(userId) {
+  if (!carts.has(userId)) {
+    return null;
+  }
+  const cart = carts.get(userId);
+  return {
+    id: cart.id,
+    userId,
+    branchId: cart.branchId,
+    branch: { id: cart.branchId, name: branches.find((branch) => branch.id === cart.branchId)?.name ?? '' },
+    items: cart.items.map((item) => ({
+      id: item.id,
+      cartId: cart.id,
+      productId: item.productId,
+      quantity: item.quantity,
+      product: products.find((product) => product.id === item.productId),
+    })),
+  };
+}
+
+function priceFor(branchId, productId) {
+  const row = branchProducts.find((item) => item.branchId === branchId && item.productId === productId);
+  return row ? Number(row.sellingPrice) : null;
+}
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
+  const path = url.pathname.replace(/\/$/, '') || '/';
+  const method = req.method ?? 'GET';
+
+  if (method === 'OPTIONS') {
+    send(res, 204, null);
+    return;
+  }
+
+  if (method === 'GET' && path === '/') {
+    send(res, 200, 'Welcome to our Pharmacy!');
+    return;
+  }
+
+  if (method === 'GET' && path === '/products') {
+    send(res, 200, products);
+    return;
+  }
+
+  if (method === 'GET' && path.startsWith('/products/')) {
+    const id = Number(path.split('/')[2]);
+    const product = products.find((item) => item.id === id);
+    send(res, product ? 200 : 404, product ?? { message: `Product with ID ${id} not found`, statusCode: 404 });
+    return;
+  }
+
+  if (method === 'GET' && path === '/branches') {
+    send(res, 200, branches.filter((branch) => branch.isActive));
+    return;
+  }
+
+  if (method === 'GET' && path === '/branch-products') {
+    send(res, 200, branchProducts);
+    return;
+  }
+
+  if (method === 'GET' && path === '/delivery/zones') {
+    send(res, 200, zones);
+    return;
+  }
+
+  if (method === 'GET' && path === '/delivery/branch-zone-rates') {
+    const zoneId = url.searchParams.get('zoneId');
+    const branchId = url.searchParams.get('branchId');
+    send(
+      res,
+      200,
+      rates.filter((rate) => (!zoneId || rate.zoneId === Number(zoneId)) && (!branchId || rate.branchId === Number(branchId))),
+    );
+    return;
+  }
+
+  if (method === 'POST' && path === '/auth/login') {
+    const body = await readBody(req);
+    const user = users.find((item) => item.email === body.email);
+    if (!user || user.password !== body.password) {
+      send(res, 400, { message: 'Invalid email or password', error: 'Bad Request', statusCode: 400 });
+      return;
+    }
+    send(res, 200, { user: publicUser(user), accessToken: `demo-${user.id}` });
+    return;
+  }
+
+  if (method === 'POST' && path === '/auth/register') {
+    const body = await readBody(req);
+    if (users.some((item) => item.email === body.email)) {
+      send(res, 409, { message: 'User with this email already exists', error: 'Conflict', statusCode: 409 });
+      return;
+    }
+    const user = {
+      id: users.length + 901,
+      name: body.name,
+      email: body.email,
+      phone: body.phone,
+      password: body.password,
+      isActive: true,
+      isEmailVerified: true,
+      isPhoneVerified: false,
+      createdAt: new Date().toISOString(),
+    };
+    users.push(user);
+    send(res, 201, publicUser(user));
+    return;
+  }
+
+  if (method === 'POST' && (path === '/auth/verify-email' || path === '/auth/forgot-password')) {
+    send(res, 201, { message: 'Preview harness: handled without email delivery' });
+    return;
+  }
+
+  if (method === 'POST' && path === '/auth/reset-password') {
+    send(res, 201, { message: 'Password reset successfully' });
+    return;
+  }
+
+  if (method === 'GET' && path === '/users/me') {
+    const user = currentUser(req);
+    if (!user) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    send(res, 200, {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
+      isActive: user.isActive,
+      isPhoneVerified: user.isPhoneVerified,
+    });
+    return;
+  }
+
+  if (method === 'GET' && path === '/cart') {
+    const user = currentUser(req);
+    if (!user) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    send(res, 200, cartFor(user.id));
+    return;
+  }
+
+  if (method === 'POST' && path === '/cart/items') {
+    const user = currentUser(req);
+    if (!user) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    const body = await readBody(req);
+    const branch = branches.find((item) => item.id === body.branchId && item.deliveryEnabled && item.isActive);
+    if (!branch) {
+      send(res, 404, { message: 'Active delivery branch not found', error: 'Not Found', statusCode: 404 });
+      return;
+    }
+    if (priceFor(body.branchId, body.productId) === null) {
+      send(res, 400, {
+        message: 'This product is not available in this branch',
+        error: 'Bad Request',
+        statusCode: 400,
+      });
+      return;
+    }
+    let cart = carts.get(user.id);
+    if (cart && cart.branchId !== body.branchId && cart.items.length > 0) {
+      send(res, 409, {
+        message: 'Your cart contains items from another branch. Clear it first.',
+        error: 'Conflict',
+        statusCode: 409,
+      });
+      return;
+    }
+    if (!cart) {
+      cart = { id: Date.now(), branchId: body.branchId, items: [] };
+      carts.set(user.id, cart);
+    }
+    cart.branchId = body.branchId;
+    const existing = cart.items.find((item) => item.productId === body.productId);
+    if (existing) {
+      existing.quantity += body.quantity;
+    } else {
+      cart.items.push({ id: Date.now() + cart.items.length, productId: body.productId, quantity: body.quantity });
+    }
+    send(res, 201, cartFor(user.id).items.find((item) => item.productId === body.productId));
+    return;
+  }
+
+  if (method === 'PATCH' && path.startsWith('/cart/items/')) {
+    const user = currentUser(req);
+    const cart = user ? carts.get(user.id) : null;
+    if (!cart) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    const itemId = Number(path.split('/')[3]);
+    const body = await readBody(req);
+    const item = cart.items.find((entry) => entry.id === itemId);
+    if (!item) {
+      send(res, 404, { message: 'Cart item not found', statusCode: 404 });
+      return;
+    }
+    item.quantity = body.quantity;
+    send(res, 200, { ...item, product: products.find((product) => product.id === item.productId) });
+    return;
+  }
+
+  if (method === 'DELETE' && path.startsWith('/cart/items/')) {
+    const user = currentUser(req);
+    const cart = user ? carts.get(user.id) : null;
+    if (!cart) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    const itemId = Number(path.split('/')[3]);
+    cart.items = cart.items.filter((item) => item.id !== itemId);
+    send(res, 200, { message: 'Item removed from cart successfully' });
+    return;
+  }
+
+  if (method === 'DELETE' && path === '/cart') {
+    const user = currentUser(req);
+    if (!user) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    const cart = carts.get(user.id);
+    if (cart) {
+      cart.items = [];
+    }
+    send(res, 200, { message: 'Cart cleared successfully' });
+    return;
+  }
+
+  if (path === '/delivery/addresses') {
+    const user = currentUser(req);
+    if (!user) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    if (method === 'GET') {
+      send(
+        res,
+        200,
+        addresses
+          .filter((address) => address.userId === user.id)
+          .map((address) => ({ ...address, zone: zones.find((zone) => zone.id === address.zoneId) })),
+      );
+      return;
+    }
+    if (method === 'POST') {
+      const body = await readBody(req);
+      if (!zones.some((zone) => zone.id === body.zoneId)) {
+        send(res, 404, { message: 'Delivery zone not found', statusCode: 404 });
+        return;
+      }
+      const address = {
+        id: Date.now(),
+        userId: user.id,
+        zoneId: body.zoneId,
+        label: body.label ?? 'HOME',
+        street: body.street,
+        buildingNumber: body.buildingNumber,
+        floor: body.floor ?? null,
+        apartment: body.apartment ?? null,
+        landmark: body.landmark ?? null,
+        latitude: String(body.latitude),
+        longitude: String(body.longitude),
+        isPrimary: Boolean(body.isPrimary),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      addresses.push(address);
+      send(res, 201, { ...address, zone: zones.find((zone) => zone.id === address.zoneId) });
+      return;
+    }
+  }
+
+  if (method === 'DELETE' && path.startsWith('/delivery/addresses/')) {
+    const user = currentUser(req);
+    if (!user) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    const id = Number(path.split('/')[3]);
+    const index = addresses.findIndex((address) => address.id === id && address.userId === user.id);
+    if (index >= 0) {
+      addresses.splice(index, 1);
+    }
+    send(res, 200, { message: 'Address deleted successfully' });
+    return;
+  }
+
+  if (method === 'POST' && path === '/checkout') {
+    const user = currentUser(req);
+    if (!user) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    const cart = carts.get(user.id);
+    if (!cart || cart.items.length === 0) {
+      send(res, 400, { message: 'Cart is empty', error: 'Bad Request', statusCode: 400 });
+      return;
+    }
+    const body = await readBody(req);
+    const address = addresses.find((item) => item.id === body.addressId && item.userId === user.id);
+    if (!address) {
+      send(res, 404, { message: 'Address not found', statusCode: 404 });
+      return;
+    }
+    const rate = rates.find(
+      (item) => item.branchId === cart.branchId && item.zoneId === address.zoneId && item.service === body.service,
+    );
+    if (!rate) {
+      send(res, 400, { message: 'This branch does not deliver to this zone', statusCode: 400 });
+      return;
+    }
+    const items = cart.items.map((item) => {
+      const unitPrice = priceFor(cart.branchId, item.productId) ?? 0;
+      const product = products.find((entry) => entry.id === item.productId);
+      return {
+        id: Date.now() + item.id,
+        productId: item.productId,
+        productNameSnapshot: product.name,
+        quantity: item.quantity,
+        unitPrice: unitPrice.toFixed(2),
+        totalPrice: (unitPrice * item.quantity).toFixed(2),
+      };
+    });
+    const subtotal = items.reduce((total, item) => total + Number(item.totalPrice), 0);
+    const fee = Number(rate.fee);
+    orderCounter += 1;
+    const now = new Date();
+    const order = {
+      id: 5000 + orderCounter,
+      orderNumber: `PH-${now.getFullYear()}-${String(orderCounter).padStart(4, '0')}`,
+      userId: user.id,
+      branchId: cart.branchId,
+      status: 'PENDING',
+      service: body.service,
+      paymentMethod: 'CASH_ON_DELIVERY',
+      paymentStatus: 'PENDING',
+      subtotal: subtotal.toFixed(2),
+      deliveryFee: fee.toFixed(2),
+      discountAmount: '0.00',
+      totalAmount: (subtotal + fee).toFixed(2),
+      estimatedMinMinutes: rate.minMinutes,
+      estimatedMaxMinutes: rate.maxMinutes,
+      scheduledStartAt: null,
+      scheduledEndAt: null,
+      prepareFromAt: now.toISOString(),
+      prepareByAt: new Date(now.getTime() + 30 * 60_000).toISOString(),
+      recipientName: body.recipientName,
+      recipientPhone: body.recipientPhone,
+      customerNotes: body.customerNotes ?? null,
+      addressSnapshot: {
+        zone: {
+          governorate: zones.find((zone) => zone.id === address.zoneId)?.governorate,
+          city: zones.find((zone) => zone.id === address.zoneId)?.city,
+          name: zones.find((zone) => zone.id === address.zoneId)?.name,
+        },
+        label: address.label,
+        street: address.street,
+        buildingNumber: address.buildingNumber,
+        floor: address.floor,
+        apartment: address.apartment,
+        landmark: address.landmark,
+        latitude: address.latitude,
+        longitude: address.longitude,
+      },
+      placedAt: now.toISOString(),
+      items,
+      events: [
+        {
+          id: 1,
+          type: 'STATUS_CHANGED',
+          fromValue: null,
+          toValue: 'PENDING',
+          reason: 'Order created successfully through checkout',
+          createdAt: now.toISOString(),
+        },
+      ],
+    };
+    orders.push(order);
+    cart.items = [];
+    send(res, 201, order);
+    return;
+  }
+
+  if (path === '/orders' || path.startsWith('/orders/')) {
+    send(res, 403, { message: 'You are not allowed to manage orders', error: 'Forbidden', statusCode: 403 });
+    return;
+  }
+
+  send(res, 404, { message: `Cannot ${method} ${path}`, error: 'Not Found', statusCode: 404 });
+});
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`preview api on http://127.0.0.1:${PORT}`);
+});
