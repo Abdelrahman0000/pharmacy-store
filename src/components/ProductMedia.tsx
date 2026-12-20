@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { productImage, PLACEHOLDER_IMAGE } from '../lib/dosage';
+import { productImage, PLACEHOLDER_IMAGE, resolveForm } from '../lib/dosage';
 
 type ProductMediaProps = {
   imageUrl: string | null;
@@ -21,6 +21,11 @@ export function ProductMedia({ imageUrl, dosageForm, name, ratio = 'square', cla
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         onError={() => {
+          const formImage = resolveForm(dosageForm).image;
+          if (source !== formImage) {
+            setSource(formImage);
+            return;
+          }
           if (source !== PLACEHOLDER_IMAGE) {
             setSource(PLACEHOLDER_IMAGE);
           }

@@ -91,9 +91,12 @@ export function formKey(form: string): string {
   return resolveForm(form).key;
 }
 
-export function productImage(imageUrl: string | null, _form?: string): string {
+export function productImage(imageUrl: string | null, form?: string): string {
   if (imageUrl && imageUrl.trim().length > 0) {
     return imageUrl;
+  }
+  if (form) {
+    return resolveForm(form).image;
   }
   return PLACEHOLDER_IMAGE;
 }
