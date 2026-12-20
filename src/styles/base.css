@@ -46,6 +46,17 @@
   --gutter: clamp(1rem, 4vw, 3.5rem);
   --section: clamp(3rem, 5vw, 5rem);
 
+  --evergreen: var(--navy);
+  --forest: var(--emerald);
+  --ivory: #ffffff;
+  --cream: var(--surface);
+  --paper: #ffffff;
+  --moss: var(--muted);
+  --sage: var(--mint);
+  --line: var(--border);
+  --line-strong: #cfdae6;
+  --radius: var(--r);
+
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   color-scheme: light;
 }

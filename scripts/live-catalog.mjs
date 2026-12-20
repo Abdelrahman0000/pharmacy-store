@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+mkdirSync('/downloads/live3', { recursive: true });
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--font-render-hinting=none'] });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+await p.goto('https://pharmacy-store-sigma.vercel.app/products', { waitUntil: 'networkidle' });
+await p.waitForTimeout(1200);
+const cards = await p.locator('.product-card').count();
+await p.screenshot({ path: '/downloads/live3/products-1440.png' });
+console.log(JSON.stringify({ cards }));
+await b.close();

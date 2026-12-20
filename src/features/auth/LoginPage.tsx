@@ -3,8 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { AlertCircle, ShoppingBag } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import { AuthShell } from './AuthShell';
+import { PasswordField } from '../../components/PasswordField';
+import { authError } from '../../lib/authErrors';
+import { readPendingCartItem } from '../cart/useAddToCart';
 
 const schema = z.object({
   email: z.string().min(1, 'البريد الإلكتروني مطلوب').email('اكتب بريدًا صحيحًا'),
@@ -20,6 +24,7 @@ export function LoginPage() {
   const redirect = params.get('redirect') ?? '/';
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const pendingItem = readPendingCartItem();
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -33,7 +38,7 @@ export function LoginPage() {
       await login(values.email, values.password);
       navigate(redirect, { replace: true });
     } catch (error) {
-      setServerError(error instanceof Error ? error.message : 'تعذر تسجيل الدخول');
+      setServerError(authError(error, 'تعذر تسجيل الدخول. حاول تاني.'));
     } finally {
       setSubmitting(false);
     }
@@ -42,36 +47,64 @@ export function LoginPage() {
   return (
     <AuthShell
       title="تسجيل الدخول"
-      lead="أدخل بياناتك لمتابعة الطلب وإدارة عناوينك."
-      asideTitle="طلبك محفوظ، من أول منتج حتى التسليم."
-      asideBody="سجّل الدخول لتكمل من حيث توقفت، وتستخدم عناوينك المحفوظة في كل طلب."
+      lead="أدخل بياناتك لمتابعة طلبك وإدارة عناوينك."
+      asideTitle="طلبك محفوظ، من أول منتج لحد التسليم."
+      asideBody="سجّل الدخول لتكمل من حيث وقفت، وتستخدم عناوينك المحفوظة في كل طلب."
+      asidePoints={['عناوين محفوظة', 'متابعة الطلب لحظة بلحظة', 'أسعار فرعك بالظبط']}
+      note="حساب واحد يجمع عناوينك وطلباتك وتفضيلاتك."
     >
+      {pendingItem ? (
+        <p className="auth-alert auth-alert--info">
+          <ShoppingBag size={16} strokeWidth={1.9} aria-hidden="true" />
+          <span>سجّل دخولك ونكمّل إضافة المنتج للسلة تلقائيًا.</span>
+        </p>
+      ) : null}
+
       <form className="auth-form" onSubmit={onSubmit} noValidate>
         <label className="field">
           <span className="field__label">البريد الإلكتروني</span>
-          <input className="input" dir="ltr" autoComplete="email" {...form.register('email')} />
+          <input
+            className="input"
+            dir="ltr"
+            type="email"
+            autoComplete="email"
+            aria-invalid={form.formState.errors.email ? true : undefined}
+            {...form.register('email')}
+          />
           {form.formState.errors.email ? <span className="field__error">{form.formState.errors.email.message}</span> : null}
         </label>
 
-        <label className="field">
-          <span className="field__label">كلمة المرور</span>
-          <input className="input" type="password" dir="ltr" autoComplete="current-password" {...form.register('password')} />
-          {form.formState.errors.password ? (
-            <span className="field__error">{form.formState.errors.password.message}</span>
-          ) : null}
-        </label>
+        <PasswordField
+          label="كلمة المرور"
+          autoComplete="current-password"
+          error={form.formState.errors.password?.message}
+          inputProps={form.register('password')}
+        />
 
-        {serverError ? <p className="notice notice--error">{serverError}</p> : null}
+        {serverError ? (
+          <p className="auth-alert auth-alert--error" role="alert">
+            <AlertCircle size={16} strokeWidth={1.9} aria-hidden="true" />
+            <span>{serverError}</span>
+          </p>
+        ) : null}
 
-        <button type="submit" className="btn btn--block" disabled={submitting}>
-          {submitting ? 'جارٍ الدخول…' : 'دخول'}
+        <button type="submit" className="btn btn--block auth-submit" disabled={submitting}>
+          {submitting ? (
+            <>
+              <span className="spinner" aria-hidden="true" />
+              جارٍ الدخول…
+            </>
+          ) : (
+            'دخول'
+          )}
         </button>
 
         <div className="auth-links">
           <Link to="/forgot-password">نسيت كلمة المرور؟</Link>
-          <Link to={`/register${redirect !== '/' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}>
-            حساب جديد
-          </Link>
+          <span>
+            جديد معانا؟{' '}
+            <Link to={`/register${redirect !== '/' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}>أنشئ حساب</Link>
+          </span>
         </div>
       </form>
     </AuthShell>

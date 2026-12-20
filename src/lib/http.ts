@@ -1,4 +1,4 @@
-import axios, { AxiosError } from 'axios';
+import axios from 'axios';
 
 export const TOKEN_KEY = 'pharmora.token';
 
@@ -32,7 +32,7 @@ export function toApiError(error: unknown): ApiError {
     return error;
   }
 
-  if (error instanceof AxiosError) {
+  if (axios.isAxiosError(error)) {
     const body = error.response?.data as ErrorBody | undefined;
     const raw = body?.message ?? body?.error ?? error.message;
     const message = Array.isArray(raw) ? raw.join('، ') : raw;

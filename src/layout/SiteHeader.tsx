@@ -42,25 +42,48 @@ export function SiteHeader() {
       return;
     }
     document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
     };
   }, [menuOpen]);
 
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault();
     const query = term.trim();
+    setMenuOpen(false);
     if (query.length === 0) {
       navigate('/search');
       return;
     }
     navigate(`/search?q=${encodeURIComponent(query)}`);
+  };
+
+  const openCartFromMenu = () => {
     setMenuOpen(false);
+    openCart();
   };
 
   return (
     <header className={`site-header${scrolled ? ' site-header--scrolled' : ''}`}>
       <div className="container container--wide site-header__inner">
+        <button
+          type="button"
+          className="icon-btn site-header__menu"
+          onClick={() => setMenuOpen(true)}
+          aria-label="فتح القائمة"
+          aria-expanded={menuOpen}
+          aria-controls="site-menu"
+        >
+          <Menu size={20} strokeWidth={1.7} />
+        </button>
+
         <div className="site-header__brand">
           <Wordmark />
         </div>
@@ -95,35 +118,31 @@ export function SiteHeader() {
               aria-label="ابحث في Pharmora"
             />
           </form>
-          <Link to={isAuthenticated ? '/account' : '/login'} className="icon-btn" aria-label={isAuthenticated ? 'حسابي' : 'تسجيل الدخول'}>
-            <User size={18} strokeWidth={1.6} />
-          </Link>
           <button type="button" className="icon-btn" onClick={openCart} aria-label="سلة الطلب">
-            <ShoppingBag size={18} strokeWidth={1.6} />
+            <ShoppingBag size={18} strokeWidth={1.7} />
             {view.count > 0 ? <span className="icon-btn__count">{view.count}</span> : null}
           </button>
-          <button
-            type="button"
-            className="icon-btn site-header__menu"
-            onClick={() => setMenuOpen(true)}
-            aria-label="فتح القائمة"
-            aria-expanded={menuOpen}
+          <Link
+            to={isAuthenticated ? '/account' : '/login'}
+            className="icon-btn"
+            aria-label={isAuthenticated ? 'حسابي' : 'تسجيل الدخول'}
           >
-            <Menu size={20} strokeWidth={1.6} />
-          </button>
+            <User size={18} strokeWidth={1.7} />
+          </Link>
         </div>
       </div>
 
       {menuOpen ? (
-        <div className="mobile-menu" role="dialog" aria-modal="true" aria-label="قائمة التنقل">
+        <div className="mobile-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="قائمة التنقل">
           <button type="button" className="mobile-menu__scrim" aria-label="إغلاق" onClick={() => setMenuOpen(false)} />
           <div className="mobile-menu__panel">
             <div className="mobile-menu__head">
               <Wordmark />
               <button type="button" className="icon-btn" onClick={() => setMenuOpen(false)} aria-label="إغلاق">
-                <X size={18} strokeWidth={1.6} />
+                <X size={18} strokeWidth={1.7} />
               </button>
             </div>
+
             <form className="header-search header-search--mobile" onSubmit={submitSearch} role="search">
               <Search size={15} strokeWidth={1.7} aria-hidden="true" />
               <input
@@ -134,27 +153,40 @@ export function SiteHeader() {
                 aria-label="ابحث في Pharmora"
               />
             </form>
+
             <nav className="mobile-menu__nav" aria-label="التنقل">
-              {LINKS.map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className="mobile-menu__link"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {LINKS.map((link) =>
+                link.hash ? (
+                  <Link key={link.to} to={link.to} className="mobile-menu__link" onClick={() => setMenuOpen(false)}>
+                    {link.label}
+                  </Link>
+                ) : (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    end={link.end}
+                    className={({ isActive }) => `mobile-menu__link${isActive ? ' mobile-menu__link--active' : ''}`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    {link.label}
+                  </NavLink>
+                ),
+              )}
             </nav>
+
             <div className="mobile-menu__foot">
               <Link
                 to={isAuthenticated ? '/account' : '/login'}
-                className="btn btn--ghost btn--block"
+                className="btn btn--block"
                 onClick={() => setMenuOpen(false)}
               >
                 {isAuthenticated ? 'حسابي' : 'تسجيل الدخول'}
               </Link>
-              <Link to="/orders" className="link" onClick={() => setMenuOpen(false)}>
+              <button type="button" className="btn btn--ghost btn--block" onClick={openCartFromMenu}>
+                <ShoppingBag size={16} strokeWidth={1.7} aria-hidden="true" />
+                سلة الطلب{view.count > 0 ? ` (${view.count})` : ''}
+              </button>
+              <Link to="/orders" className="mobile-menu__footlink" onClick={() => setMenuOpen(false)}>
                 طلباتي
               </Link>
             </div>

@@ -3,8 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { AlertCircle, MailCheck } from 'lucide-react';
 import { authApi } from '../../lib/endpoints';
 import { AuthShell } from './AuthShell';
+import { PasswordField } from '../../components/PasswordField';
+import { authError } from '../../lib/authErrors';
 
 const schema = z
   .object({
@@ -27,7 +30,7 @@ type Values = z.infer<typeof schema>;
 export function RegisterPage() {
   const [params] = useSearchParams();
   const redirect = params.get('redirect');
-  const [created, setCreated] = useState(false);
+  const [createdEmail, setCreatedEmail] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -46,26 +49,56 @@ export function RegisterPage() {
         phone: values.phone,
         password: values.password,
       });
-      setCreated(true);
+      setCreatedEmail(values.email);
     } catch (error) {
-      setServerError(error instanceof Error ? error.message : 'تعذر إنشاء الحساب');
+      setServerError(authError(error, 'تعذر إنشاء الحساب. حاول تاني.'));
     } finally {
       setSubmitting(false);
     }
   });
 
-  if (created) {
+  if (createdEmail) {
     return (
       <AuthShell
         title="تحقق من بريدك"
-        lead="أنشأنا حسابك، وأرسلنا رابط تحقق إلى بريدك الإلكتروني."
+        lead="أنشأنا حسابك، وبعتنا رابط تحقق على بريدك الإلكتروني."
         asideTitle="خطوة واحدة تفصلك عن الطلب."
-        asideBody="بعد التحقق من البريد يمكنك تسجيل الدخول وإكمال طلبك بعنوانك المحفوظ."
+        asideBody="بعد التحقق من البريد تقدر تسجّل الدخول وتكمل طلبك بعنوانك المحفوظ."
+        asidePoints={['رابط التحقق صالح 30 دقيقة', 'الدخول مقفول لحد التحقق', 'الرابط يشتغل مرة واحدة']}
+        note="افتح الرسالة واضغط رابط التحقق، وبعدها سجّل الدخول."
       >
-        <p className="notice">
-          افتح الرسالة المرسلة إلى بريدك واضغط رابط التحقق. لن تعمل عملية الدخول قبل التحقق من البريد.
-        </p>
-        <Link to="/login" className="btn btn--block">
+        <div className="auth-status">
+          <span className="auth-status__icon">
+            <MailCheck size={22} strokeWidth={1.9} aria-hidden="true" />
+          </span>
+          <h2>بعتنالك رسالة</h2>
+          <p>
+            بعتنا رابط التحقق إلى <strong dir="ltr">{createdEmail}</strong>. افتح الرسالة واضغط «Verify My Email»،
+            وبعدها سجّل الدخول.
+          </p>
+          <ol className="auth-steps">
+            <li>
+              <span className="auth-steps__num">1</span>
+              <span>افتح بريدك الإلكتروني وابحث عن رسالة من Pharmora.</span>
+            </li>
+            <li>
+              <span className="auth-steps__num">2</span>
+              <span>اضغط رابط التحقق داخل الرسالة. الرابط صالح 30 دقيقة.</span>
+            </li>
+            <li>
+              <span className="auth-steps__num">3</span>
+              <span>ارجع هنا وسجّل الدخول بنفس البريد وكلمة المرور.</span>
+            </li>
+          </ol>
+          <p className="auth-alert auth-alert--info">
+            <AlertCircle size={16} strokeWidth={1.9} aria-hidden="true" />
+            <span>الرسالة مش موجودة؟ اتأكد من مجلد الرسائل غير المرغوبة، أو تواصل مع خدمة العملاء لو الحساب مش بيتفعل.</span>
+          </p>
+        </div>
+        <Link
+          to={`/login${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
+          className="btn btn--block"
+        >
           العودة لتسجيل الدخول
         </Link>
       </AuthShell>
@@ -75,53 +108,87 @@ export function RegisterPage() {
   return (
     <AuthShell
       title="حساب جديد"
-      lead="أنشئ حسابك لتتمكن من الطلب ومتابعة حالته."
+      lead="أنشئ حسابك لتقدر تطلب وتتابع حالة طلبك."
       asideTitle="حساب واحد لكل احتياجاتك."
-      asideBody="عناوينك، طلباتك، وتفضيلاتك في مكان واحد، مع أسعار دقيقة لفرعك."
+      asideBody="عناوينك وطلباتك وتفضيلاتك في مكان واحد، مع أسعار دقيقة لفرعك."
+      asidePoints={['عناوين محفوظة', 'متابعة الطلبات', 'تنبيهات التوفر']}
+      note="عناوينك وطلباتك وتفضيلاتك في مكان واحد، بأسعار فرعك."
     >
       <form className="auth-form" onSubmit={onSubmit} noValidate>
-        <label className="field">
-          <span className="field__label">الاسم</span>
-          <input className="input" autoComplete="name" {...form.register('name')} />
-          {form.formState.errors.name ? <span className="field__error">{form.formState.errors.name.message}</span> : null}
-        </label>
+        <div className="auth-form__row auth-form__row--split">
+          <label className="field">
+            <span className="field__label">الاسم</span>
+            <input
+              className="input"
+              autoComplete="name"
+              aria-invalid={form.formState.errors.name ? true : undefined}
+              {...form.register('name')}
+            />
+            {form.formState.errors.name ? <span className="field__error">{form.formState.errors.name.message}</span> : null}
+          </label>
+
+          <label className="field">
+            <span className="field__label">رقم الهاتف</span>
+            <input
+              className="input"
+              dir="ltr"
+              autoComplete="tel"
+              inputMode="tel"
+              aria-invalid={form.formState.errors.phone ? true : undefined}
+              {...form.register('phone')}
+            />
+            {form.formState.errors.phone ? <span className="field__error">{form.formState.errors.phone.message}</span> : null}
+          </label>
+        </div>
 
         <label className="field">
           <span className="field__label">البريد الإلكتروني</span>
-          <input className="input" dir="ltr" autoComplete="email" {...form.register('email')} />
+          <input
+            className="input"
+            dir="ltr"
+            type="email"
+            autoComplete="email"
+            aria-invalid={form.formState.errors.email ? true : undefined}
+            {...form.register('email')}
+          />
           {form.formState.errors.email ? <span className="field__error">{form.formState.errors.email.message}</span> : null}
         </label>
 
-        <label className="field">
-          <span className="field__label">رقم الهاتف</span>
-          <input className="input" dir="ltr" autoComplete="tel" {...form.register('phone')} />
-          {form.formState.errors.phone ? <span className="field__error">{form.formState.errors.phone.message}</span> : null}
-        </label>
+        <PasswordField
+          label="كلمة المرور"
+          autoComplete="new-password"
+          hint="8 أحرف على الأقل."
+          error={form.formState.errors.password?.message}
+          inputProps={form.register('password')}
+        />
 
-        <label className="field">
-          <span className="field__label">كلمة المرور</span>
-          <input className="input" type="password" dir="ltr" autoComplete="new-password" {...form.register('password')} />
-          {form.formState.errors.password ? (
-            <span className="field__error">{form.formState.errors.password.message}</span>
-          ) : null}
-        </label>
+        <PasswordField
+          label="تأكيد كلمة المرور"
+          autoComplete="new-password"
+          error={form.formState.errors.confirm?.message}
+          inputProps={form.register('confirm')}
+        />
 
-        <label className="field">
-          <span className="field__label">تأكيد كلمة المرور</span>
-          <input className="input" type="password" dir="ltr" autoComplete="new-password" {...form.register('confirm')} />
-          {form.formState.errors.confirm ? (
-            <span className="field__error">{form.formState.errors.confirm.message}</span>
-          ) : null}
-        </label>
+        {serverError ? (
+          <p className="auth-alert auth-alert--error" role="alert">
+            <AlertCircle size={16} strokeWidth={1.9} aria-hidden="true" />
+            <span>{serverError}</span>
+          </p>
+        ) : null}
 
-        {serverError ? <p className="notice notice--error">{serverError}</p> : null}
-
-        <button type="submit" className="btn btn--block" disabled={submitting}>
-          {submitting ? 'جارٍ الإنشاء…' : 'إنشاء الحساب'}
+        <button type="submit" className="btn btn--block auth-submit" disabled={submitting}>
+          {submitting ? (
+            <>
+              <span className="spinner" aria-hidden="true" />
+              جارٍ الإنشاء…
+            </>
+          ) : (
+            'إنشاء الحساب'
+          )}
         </button>
 
         <div className="auth-links">
-          <span className="muted">لديك حساب بالفعل؟</span>
+          <span>لديك حساب بالفعل؟</span>
           <Link to={`/login${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}>تسجيل الدخول</Link>
         </div>
       </form>
