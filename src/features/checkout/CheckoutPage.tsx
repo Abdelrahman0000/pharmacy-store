@@ -1,23 +1,26 @@
-import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Plus } from 'lucide-react';
-import { useCart } from '../cart/useCart';
-import { useAuth } from '../auth/AuthProvider';
-import { accountApi, checkoutApi, catalogApi } from '../../lib/endpoints';
-import { formatMoney, formatWindow } from '../../lib/format';
-import { Price } from '../../components/Price';
-import { EmptyState } from '../../components/EmptyState';
-import { AddressForm } from './AddressForm';
-import { useToast } from '../../components/Toaster';
-import { archiveOrder } from '../orders/orderArchive';
-import type { DeliveryService } from '../../types/api';
+import { useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle, ArrowLeft, Plus } from "lucide-react";
+import { useCart } from "../cart/useCart";
+import { useAuth } from "../auth/AuthProvider";
+import { accountApi, checkoutApi, catalogApi } from "../../lib/endpoints";
+import { formatMoney, formatWindow } from "../../lib/format";
+import { Price } from "../../components/Price";
+import { EmptyState } from "../../components/EmptyState";
+import { AddressForm } from "./AddressForm";
+import { archiveOrder } from "../orders/orderArchive";
+import {
+  checkoutFailure,
+  type CheckoutFailure,
+} from "../../lib/checkoutErrors";
+import type { DeliveryService } from "../../types/api";
 
 const SERVICE_LABEL: Record<DeliveryService, string> = {
-  STANDARD: 'توصيل قياسي',
-  EXPRESS: 'توصيل سريع',
-  SUPER_EXPRESS: 'توصيل سريع جدًا',
-  SCHEDULED: 'توصيل مجدول',
+  STANDARD: "توصيل قياسي",
+  EXPRESS: "توصيل سريع",
+  SUPER_EXPRESS: "توصيل سريع جدًا",
+  SCHEDULED: "توصيل مجدول",
 };
 
 export function CheckoutPage() {
@@ -25,53 +28,81 @@ export function CheckoutPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { notify } = useToast();
 
-  const addressesQuery = useQuery({ queryKey: ['addresses'], queryFn: accountApi.addresses });
+  const addressesQuery = useQuery({
+    queryKey: ["addresses"],
+    queryFn: accountApi.addresses,
+  });
   const addresses = addressesQuery.data ?? [];
 
   const [addressId, setAddressId] = useState<number | null>(null);
   const [service, setService] = useState<DeliveryService | null>(null);
   const [recipientName, setRecipientName] = useState<string | null>(null);
   const [recipientPhone, setRecipientPhone] = useState<string | null>(null);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState("");
   const [showAddressForm, setShowAddressForm] = useState(false);
+  const [failure, setFailure] = useState<CheckoutFailure | null>(null);
 
-  const defaultAddressId = (addresses.find((address) => address.isPrimary) ?? addresses[0])?.id ?? null;
+  const defaultAddressId =
+    (addresses.find((address) => address.isPrimary) ?? addresses[0])?.id ??
+    null;
   const activeAddressId = addressId ?? defaultAddressId;
-  const selectedAddress = addresses.find((address) => address.id === activeAddressId) ?? null;
-  const recipientNameValue = recipientName ?? user?.name ?? '';
-  const recipientPhoneValue = recipientPhone ?? user?.phone ?? '';
+  const selectedAddress =
+    addresses.find((address) => address.id === activeAddressId) ?? null;
+  const recipientNameValue = recipientName ?? user?.name ?? "";
+  const recipientPhoneValue = recipientPhone ?? user?.phone ?? "";
 
   const ratesQuery = useQuery({
-    queryKey: ['checkout-rates', view.branchId, selectedAddress?.zoneId ?? null],
-    queryFn: () => catalogApi.zoneRates(selectedAddress?.zoneId as number, view.branchId ?? undefined),
+    queryKey: [
+      "checkout-rates",
+      view.branchId,
+      selectedAddress?.zoneId ?? null,
+    ],
+    queryFn: () =>
+      catalogApi.zoneRates(
+        selectedAddress?.zoneId as number,
+        view.branchId ?? undefined,
+      ),
     enabled: selectedAddress !== null && view.branchId !== null,
     staleTime: 60_000,
   });
 
   const services = useMemo(() => {
     const rates = ratesQuery.data ?? [];
-    const map = new Map<DeliveryService, { fee: number; window: string | null }>();
+    const map = new Map<
+      DeliveryService,
+      { fee: number; window: string | null }
+    >();
     for (const rate of rates) {
       const fee = Number(rate.fee);
       const current = map.get(rate.service);
       if (!current || fee < current.fee) {
-        map.set(rate.service, { fee, window: formatWindow(rate.minMinutes, rate.maxMinutes) });
+        map.set(rate.service, {
+          fee,
+          window: formatWindow(rate.minMinutes, rate.maxMinutes),
+        });
       }
     }
-    return Array.from(map.entries()).map(([key, value]) => ({ service: key, ...value }));
+    return Array.from(map.entries()).map(([key, value]) => ({
+      service: key,
+      ...value,
+    }));
   }, [ratesQuery.data]);
 
-  const activeService = service !== null && services.some((item) => item.service === service) ? service : (services[0]?.service ?? null);
-  const selectedService = services.find((item) => item.service === activeService) ?? null;
+  const activeService =
+    service !== null && services.some((item) => item.service === service)
+      ? service
+      : (services[0]?.service ?? null);
+  const selectedService =
+    services.find((item) => item.service === activeService) ?? null;
   const fee = selectedService?.fee ?? 0;
   const total = view.subtotal + fee;
 
   const placeOrder = useMutation({
     mutationFn: async () => {
+      setFailure(null);
       if (!selectedAddress || !activeService) {
-        throw new Error('أكمل بيانات العنوان والتوصيل أولًا');
+        throw new Error("أكمل بيانات العنوان والتوصيل أولًا");
       }
       return checkoutApi.place(
         {
@@ -86,11 +117,11 @@ export function CheckoutPage() {
     },
     onSuccess: async (order) => {
       archiveOrder(order);
-      await queryClient.invalidateQueries({ queryKey: ['cart'] });
+      await queryClient.invalidateQueries({ queryKey: ["cart"] });
       navigate(`/order-confirmation?order=${order.id}`, { replace: true });
     },
     onError: (error) => {
-      notify(error instanceof Error ? error.message : 'تعذر إنشاء الطلب', 'error');
+      setFailure(checkoutFailure(error));
     },
   });
 
@@ -123,7 +154,10 @@ export function CheckoutPage() {
 
         <header className="page-head">
           <h1>إتمام الطلب</h1>
-          <p>راجع عنوان التوصيل وخدمته قبل تأكيد الطلب. تُحسب الرسوم النهائية من الخادم عند التأكيد.</p>
+          <p>
+            راجع عنوان التوصيل وخدمته قبل تأكيد الطلب. تُحسب الرسوم النهائية من
+            الخادم عند التأكيد.
+          </p>
         </header>
 
         <div className="checkout">
@@ -131,7 +165,11 @@ export function CheckoutPage() {
             <section className="checkout__section">
               <div className="panel__head">
                 <h2>عنوان التوصيل</h2>
-                <button type="button" className="link" onClick={() => setShowAddressForm((current) => !current)}>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => setShowAddressForm((current) => !current)}
+                >
                   <Plus size={14} strokeWidth={1.7} />
                   عنوان جديد
                 </button>
@@ -147,10 +185,16 @@ export function CheckoutPage() {
                 />
               ) : null}
 
-              {addressesQuery.isLoading ? <div className="skeleton" style={{ height: '6rem' }} /> : null}
+              {addressesQuery.isLoading ? (
+                <div className="skeleton" style={{ height: "6rem" }} />
+              ) : null}
 
-              {!addressesQuery.isLoading && addresses.length === 0 && !showAddressForm ? (
-                <p className="notice">لا يوجد عنوان محفوظ. أضف عنوانًا للمتابعة.</p>
+              {!addressesQuery.isLoading &&
+              addresses.length === 0 &&
+              !showAddressForm ? (
+                <p className="notice">
+                  لا يوجد عنوان محفوظ. أضف عنوانًا للمتابعة.
+                </p>
               ) : null}
 
               <div className="address-grid">
@@ -158,20 +202,27 @@ export function CheckoutPage() {
                   <button
                     key={address.id}
                     type="button"
-                    className={`address-option${address.id === addressId ? ' address-option--selected' : ''}`}
+                    className={`address-option${address.id === addressId ? " address-option--selected" : ""}`}
                     onClick={() => setAddressId(address.id)}
                   >
                     <span className="address-option__label">
-                      {address.label === 'HOME' ? 'المنزل' : address.label === 'WORK' ? 'العمل' : 'عنوان آخر'}
-                      {address.isPrimary ? <span className="tag tag--mint">أساسي</span> : null}
+                      {address.label === "HOME"
+                        ? "المنزل"
+                        : address.label === "WORK"
+                          ? "العمل"
+                          : "عنوان آخر"}
+                      {address.isPrimary ? (
+                        <span className="tag tag--mint">أساسي</span>
+                      ) : null}
                     </span>
                     <span className="address-option__body">
                       {address.street}، مبنى {address.buildingNumber}
-                      {address.floor ? `، دور ${address.floor}` : ''}
-                      {address.apartment ? `، شقة ${address.apartment}` : ''}
+                      {address.floor ? `، دور ${address.floor}` : ""}
+                      {address.apartment ? `، شقة ${address.apartment}` : ""}
                     </span>
                     <span className="address-option__zone">
-                      {address.zone.governorate} — {address.zone.city} — {address.zone.name}
+                      {address.zone.governorate} — {address.zone.city} —{" "}
+                      {address.zone.name}
                     </span>
                   </button>
                 ))}
@@ -181,12 +232,19 @@ export function CheckoutPage() {
             <section className="checkout__section">
               <h2>خدمة التوصيل</h2>
               {selectedAddress === null ? (
-                <p className="small muted">اختر عنوانًا لعرض خدمات التوصيل المتاحة.</p>
+                <p className="small muted">
+                  اختر عنوانًا لعرض خدمات التوصيل المتاحة.
+                </p>
               ) : null}
-              {ratesQuery.isLoading ? <div className="skeleton" style={{ height: '5rem' }} /> : null}
-              {!ratesQuery.isLoading && selectedAddress !== null && services.length === 0 ? (
+              {ratesQuery.isLoading ? (
+                <div className="skeleton" style={{ height: "5rem" }} />
+              ) : null}
+              {!ratesQuery.isLoading &&
+              selectedAddress !== null &&
+              services.length === 0 ? (
                 <p className="notice">
-                  الفرع المحدد لا يقدّم خدمة توصيل إلى هذه المنطقة. اختر عنوانًا آخر أو غيّر الفرع.
+                  الفرع المحدد لا يقدّم خدمة توصيل إلى هذه المنطقة. اختر عنوانًا
+                  آخر أو غيّر الفرع.
                 </p>
               ) : null}
               <div className="service-grid">
@@ -194,12 +252,20 @@ export function CheckoutPage() {
                   <button
                     key={item.service}
                     type="button"
-                    className={`service-option${item.service === service ? ' service-option--selected' : ''}`}
+                    className={`service-option${item.service === service ? " service-option--selected" : ""}`}
                     onClick={() => setService(item.service)}
                   >
-                    <span className="service-option__title">{SERVICE_LABEL[item.service]}</span>
-                    <span className="service-option__meta">{formatMoney(item.fee)} ج.م</span>
-                    {item.window ? <span className="service-option__meta">{item.window}</span> : null}
+                    <span className="service-option__title">
+                      {SERVICE_LABEL[item.service]}
+                    </span>
+                    <span className="service-option__meta">
+                      {formatMoney(item.fee)} ج.م
+                    </span>
+                    {item.window ? (
+                      <span className="service-option__meta">
+                        {item.window}
+                      </span>
+                    ) : null}
                   </button>
                 ))}
               </div>
@@ -210,7 +276,19 @@ export function CheckoutPage() {
               <div className="form-grid">
                 <label className="field">
                   <span className="field__label">اسم المستلم</span>
-                  <input className="input" value={recipientNameValue} onChange={(event) => setRecipientName(event.target.value)} />
+                  <input
+                    className="input"
+                    value={recipientNameValue}
+                    aria-invalid={
+                      failure?.fields.recipientName ? true : undefined
+                    }
+                    onChange={(event) => setRecipientName(event.target.value)}
+                  />
+                  {failure?.fields.recipientName ? (
+                    <span className="field__error">
+                      {failure.fields.recipientName}
+                    </span>
+                  ) : null}
                 </label>
                 <label className="field">
                   <span className="field__label">رقم الهاتف</span>
@@ -218,12 +296,26 @@ export function CheckoutPage() {
                     className="input"
                     dir="ltr"
                     value={recipientPhoneValue}
+                    aria-invalid={
+                      failure?.fields.recipientPhone ? true : undefined
+                    }
                     onChange={(event) => setRecipientPhone(event.target.value)}
                   />
+                  {failure?.fields.recipientPhone ? (
+                    <span className="field__error">
+                      {failure.fields.recipientPhone}
+                    </span>
+                  ) : null}
                 </label>
-                <label className="field" style={{ gridColumn: '1 / -1' }}>
-                  <span className="field__label">ملاحظات للصيدلي (اختياري)</span>
-                  <textarea className="textarea" value={notes} onChange={(event) => setNotes(event.target.value)} />
+                <label className="field" style={{ gridColumn: "1 / -1" }}>
+                  <span className="field__label">
+                    ملاحظات للصيدلي (اختياري)
+                  </span>
+                  <textarea
+                    className="textarea"
+                    value={notes}
+                    onChange={(event) => setNotes(event.target.value)}
+                  />
                 </label>
               </div>
             </section>
@@ -237,26 +329,43 @@ export function CheckoutPage() {
             </div>
             <div className="summary__row">
               <span>التوصيل</span>
-              <span>{selectedService ? `${formatMoney(selectedService.fee)} ج.م` : 'يُحدَّد بعد اختيار الخدمة'}</span>
+              <span>
+                {selectedService
+                  ? `${formatMoney(selectedService.fee)} ج.م`
+                  : "يُحدَّد بعد اختيار الخدمة"}
+              </span>
             </div>
             <div className="summary__row summary__row--total">
               <span>الإجمالي التقديري</span>
               <Price value={total} size="md" />
             </div>
             <p className="summary__note">
-              الدفع نقدًا عند الاستلام. تؤكَّد الأسعار والرسوم من الخادم، وقد تتغير إن تغيّر توافر المنتجات.
+              الدفع نقدًا عند الاستلام. تؤكَّد الأسعار والرسوم من الخادم، وقد تتغير
+              إن تغيّر توافر المنتجات.
             </p>
+            {failure?.form ? (
+              <p className="auth-alert auth-alert--error" role="alert">
+                <AlertCircle size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>{failure.form}</span>
+              </p>
+            ) : null}
             <button
               type="button"
               className="btn btn--block"
-              disabled={placeOrder.isPending || selectedAddress === null || activeService === null}
+              disabled={
+                placeOrder.isPending ||
+                selectedAddress === null ||
+                activeService === null
+              }
               onClick={() => placeOrder.mutate()}
             >
-              {placeOrder.isPending ? 'جارٍ تأكيد الطلب…' : 'تأكيد الطلب'}
+              {placeOrder.isPending ? "جارٍ تأكيد الطلب…" : "تأكيد الطلب"}
               <ArrowLeft size={16} strokeWidth={1.7} />
             </button>
             {view.hasUnpriced ? (
-              <p className="field__error">بعض المنتجات بلا سعر في الفرع المحدد، لا يمكن إتمام الطلب بها.</p>
+              <p className="field__error">
+                بعض المنتجات بلا سعر في الفرع المحدد، لا يمكن إتمام الطلب بها.
+              </p>
             ) : null}
           </aside>
         </div>
