@@ -10,8 +10,31 @@ const RULES: Array<[RegExp, string]> = [
   [/failed to fetch|network error|timeout|econnaborted/i, 'تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني.'],
 ];
 
+function readMessage(error: unknown): string {
+  if (typeof error === 'object' && error !== null) {
+    const response = (error as { response?: { data?: unknown } }).response;
+    const data = response?.data;
+    if (typeof data === 'string' && data.trim().length > 0) {
+      return data;
+    }
+    if (data && typeof data === 'object') {
+      const raw = (data as { message?: unknown }).message;
+      if (typeof raw === 'string' && raw.trim().length > 0) {
+        return raw;
+      }
+      if (Array.isArray(raw)) {
+        return raw.filter((item): item is string => typeof item === 'string').join('، ');
+      }
+    }
+  }
+  if (error instanceof Error && error.message.trim().length > 0) {
+    return error.message;
+  }
+  return '';
+}
+
 export function authError(error: unknown, fallback: string): string {
-  const message = error instanceof Error ? error.message : '';
+  const message = readMessage(error);
   for (const [pattern, text] of RULES) {
     if (pattern.test(message)) {
       return text;
