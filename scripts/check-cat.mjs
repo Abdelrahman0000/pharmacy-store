@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+mkdirSync('/downloads/chk', { recursive: true });
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+await p.waitForTimeout(900);
+await p.screenshot({ path: '/downloads/chk/home-full.png', fullPage: true });
+const p2 = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p2.goto('http://127.0.0.1:5173/product/1', { waitUntil: 'networkidle' });
+await p2.waitForTimeout(900);
+await p2.screenshot({ path: '/downloads/chk/product-1440.png' });
+console.log('ok');
+await b.close();

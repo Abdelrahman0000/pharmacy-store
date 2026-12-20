@@ -428,8 +428,23 @@
   transition: transform 0.35s var(--ease);
 }
 
+.product-media--art {
+  background: var(--art-tint, #f4f8fd);
+}
+
+.product-media--art img {
+  padding: 7%;
+  object-fit: contain;
+  filter: hue-rotate(var(--art-hue, 0deg));
+  transform: translate(var(--art-x, 0%), var(--art-y, 0%)) rotate(var(--art-rotate, 0deg)) scaleX(var(--art-flip, 1)) scale(var(--art-scale, 1));
+}
+
 .product-card:hover .product-media img {
   transform: scale(1.04);
+}
+
+.product-card:hover .product-media--art img {
+  transform: translate(var(--art-x, 0%), var(--art-y, 0%)) rotate(var(--art-rotate, 0deg)) scaleX(var(--art-flip, 1)) scale(calc(var(--art-scale, 1) * 1.04));
 }
 
 .product-card__flag {

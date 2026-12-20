@@ -24,6 +24,7 @@ export function ProductCard({ entry, branchId, onAdd, index = 0 }: ProductCardPr
           dosageForm={entry.product.dosageForm}
           name={entry.product.name}
           ratio="square"
+          seed={entry.product.id}
         />
         {entry.product.requiresPrescription ? <span className="product-card__flag">بوصفة طبية</span> : null}
         <div className="product-card__body">
