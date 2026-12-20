@@ -1,10 +1,10 @@
-import { useCallback, useMemo } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { cartApi } from '../../lib/endpoints';
-import { useCatalogue } from '../catalog/useCatalogue';
-import { useAuth } from '../auth/AuthProvider';
-import { useBranch } from '../branch/BranchProvider';
-import { productImage } from '../../lib/dosage';
+import { useCallback, useMemo } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { cartApi } from "../../lib/endpoints";
+import { useCatalogue } from "../catalog/useCatalogue";
+import { useAuth } from "../auth/AuthProvider";
+import { useBranch } from "../branch/BranchProvider";
+import { productImage } from "../../lib/dosage";
 
 export type CartLine = {
   lineId: number | null;
@@ -26,7 +26,7 @@ export type CartView = {
   isLoading: boolean;
 };
 
-export type AddResult = 'added' | 'need-auth' | 'need-branch' | 'unavailable';
+export type AddResult = "added" | "need-auth" | "need-branch" | "unavailable";
 
 export function useCart() {
   const { isAuthenticated } = useAuth();
@@ -35,7 +35,7 @@ export function useCart() {
   const queryClient = useQueryClient();
 
   const cartQuery = useQuery({
-    queryKey: ['cart'],
+    queryKey: ["cart"],
     queryFn: cartApi.get,
     enabled: isAuthenticated,
     staleTime: 15_000,
@@ -58,7 +58,9 @@ export function useCart() {
 
     const lines: CartLine[] = (serverCart?.items ?? []).map((item) => {
       const entry = catalogue.byId.get(item.productId);
-      const offer = entry?.offers.find((value) => value.branchId === serverCart?.branchId);
+      const offer = entry?.offers.find(
+        (value) => value.branchId === serverCart?.branchId,
+      );
       return {
         lineId: item.id,
         productId: item.productId,
@@ -69,11 +71,14 @@ export function useCart() {
         quantity: item.quantity,
       };
     });
-    const subtotal = lines.reduce((total, line) => total + (line.unitPrice ?? 0) * line.quantity, 0);
+    const subtotal = lines.reduce(
+      (total, line) => total + (line.unitPrice ?? 0) * line.quantity,
+      0,
+    );
 
     return {
       branchId: serverCart?.branchId ?? null,
-      branchName: serverCart?.branch.name ?? null,
+      branchName: serverCart?.branch?.name ?? null,
       lines,
       count: lines.reduce((total, line) => total + line.quantity, 0),
       subtotal,
@@ -83,42 +88,49 @@ export function useCart() {
   }, [isAuthenticated, serverCart, cartQuery.isLoading, catalogue]);
 
   const addMutation = useMutation({
-    mutationFn: ({ branchId, productId, quantity }: { branchId: number; productId: number; quantity: number }) =>
-      cartApi.addItem(branchId, productId, quantity),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
+    mutationFn: ({
+      branchId,
+      productId,
+      quantity,
+    }: {
+      branchId: number;
+      productId: number;
+      quantity: number;
+    }) => cartApi.addItem(branchId, productId, quantity),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cart"] }),
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ itemId, quantity }: { itemId: number; quantity: number }) =>
       cartApi.updateItem(itemId, quantity),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cart"] }),
   });
 
   const removeMutation = useMutation({
     mutationFn: (itemId: number) => cartApi.removeItem(itemId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cart"] }),
   });
 
   const clearMutation = useMutation({
     mutationFn: () => cartApi.clear(),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['cart'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cart"] }),
   });
 
   const add = useCallback(
     async (productId: number, quantity = 1): Promise<AddResult> => {
       if (!isAuthenticated) {
-        return 'need-auth';
+        return "need-auth";
       }
       const entry = catalogue.byId.get(productId);
       const branchId = view.branchId ?? selectedBranchId;
       if (!branchId) {
-        return 'need-branch';
+        return "need-branch";
       }
       if (entry && !entry.offers.some((offer) => offer.branchId === branchId)) {
-        return 'unavailable';
+        return "unavailable";
       }
       await addMutation.mutateAsync({ branchId, productId, quantity });
-      return 'added';
+      return "added";
     },
     [catalogue, view.branchId, selectedBranchId, isAuthenticated, addMutation],
   );
