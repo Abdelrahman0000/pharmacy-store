@@ -148,8 +148,14 @@ export function DeliverySection() {
               </p>
             ) : null}
 
-            {zoneId === null && zones.length > 0 ? (
-              <p className="small muted">اختر المنطقة لعرض الفروع التي تخدمها.</p>
+            {zones.length > 0 && zoneId === null ? (
+              <p className="small muted">
+                {governorate === ''
+                  ? 'اختر المحافظة الأول، بعدها المدينة، بعدها المنطقة.'
+                  : city === ''
+                    ? 'اختر المدينة لعرض مناطقها.'
+                    : 'اختر المنطقة لعرض الفروع التي تخدمها.'}
+              </p>
             ) : null}
 
             {zoneId !== null && ratesQuery.isLoading ? <p className="small muted">جارٍ تحميل خدمات التوصيل…</p> : null}
