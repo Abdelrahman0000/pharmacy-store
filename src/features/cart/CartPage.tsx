@@ -32,11 +32,15 @@ export function CartPage() {
 
         {view.lines.length === 0 ? (
           <EmptyState
-            title="سلتك فارغة"
-            body="ابدأ من الكتالوج، وأضف ما تحتاجه إلى السلة."
+            title={isAuthenticated ? 'سلتك فارغة' : 'سجل دخولك عشان تشوف سلتك'}
+            body={
+              isAuthenticated
+                ? 'ابدأ من الكتالوج، وأضف ما تحتاجه إلى السلة.'
+                : 'السلة مرتبطة بحسابك، فسجل دخولك الأول وبعدها تقدر تضيف منتجات وتكمل الطلب.'
+            }
             action={
-              <Link to="/products" className="btn btn--sm">
-                اكتشف المنتجات
+              <Link to={isAuthenticated ? '/products' : '/login?redirect=/cart'} className="btn btn--sm">
+                {isAuthenticated ? 'اكتشف المنتجات' : 'تسجيل الدخول'}
               </Link>
             }
           />
