@@ -21,19 +21,19 @@ export function FeaturedProducts() {
         <div className="section-head">
           <div className="section-head__text">
             <p className="eyebrow">مختارات</p>
-            <h2 id="featured-title">اختيارات تستحق اهتمامك</h2>
+            <h2 id="featured-title">منتجات مختارة ليك</h2>
             <p className="muted">أحدث ما وصل إلى الكتالوج، بأسعار حقيقية من الفروع التي تبيعه.</p>
           </div>
           <Link to="/products" className="link">
             كل المنتجات
-            <ArrowLeft size={15} strokeWidth={1.7} />
+            <ArrowLeft size={15} strokeWidth={1.8} />
           </Link>
         </div>
 
         {isLoading ? (
           <div className="product-grid product-grid--4">
             {[0, 1, 2, 3].map((key) => (
-              <div key={key} className="skeleton" style={{ aspectRatio: '3 / 4' }} />
+              <div key={key} className="skeleton product-card-skeleton" />
             ))}
           </div>
         ) : null}

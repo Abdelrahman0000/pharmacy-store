@@ -24,7 +24,7 @@ export function OffersSection() {
         <div className="offers__panel">
           <div className="offers__head">
             <p className="eyebrow">العروض</p>
-            <h2 id="offers-title">عروض حقيقية فقط</h2>
+            <h2 id="offers-title">فروق أسعار حقيقية</h2>
             <p className="muted">
               لا نعرض خصمًا لا وجود له. يظهر هنا ما تنشره الصيدلية من تخفيضات فعلية على الكتالوج، وحتى ذلك
               الحين نعرض فروق الأسعار الحقيقية بين الفروع.

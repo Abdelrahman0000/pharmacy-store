@@ -62,11 +62,11 @@ export function DeliverySection() {
   }, [ratesQuery.data]);
 
   return (
-    <section className="section delivery" aria-labelledby="delivery-title">
+    <section id="services" className="section delivery" aria-labelledby="delivery-title">
       <div className="container container--wide delivery__grid">
         <div className="delivery__copy">
-          <p className="eyebrow">التوصيل</p>
-          <h2 id="delivery-title">احتياجاتك الصحية، أقرب إليك.</h2>
+          <p className="eyebrow">خدماتنا</p>
+          <h2 id="delivery-title">توصيل يناسب منطقتك.</h2>
           <p className="muted">
             اختر منطقتك لتعرف الفروع التي تخدمها، ورسوم كل خدمة توصيل. الأرقام هنا تأتي من بيانات الفروع
             ومناطق التغطية المسجّلة، وليست تقديرات.

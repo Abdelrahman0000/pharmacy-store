@@ -2,6 +2,19 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useCatalogue } from '../catalog/useCatalogue';
 
+function countLabel(count: number): string {
+  if (count === 1) {
+    return 'منتج واحد';
+  }
+  if (count === 2) {
+    return 'منتجان';
+  }
+  if (count <= 10) {
+    return `${count} منتجات`;
+  }
+  return `${count} منتج`;
+}
+
 export function CategoryDiscovery() {
   const { categories, isLoading } = useCatalogue();
   const visible = categories.slice(0, 6);
@@ -10,22 +23,22 @@ export function CategoryDiscovery() {
     <section className="section categories" aria-labelledby="categories-title">
       <div className="container container--wide">
         <div className="categories__head">
-          <div>
+          <div className="categories__title">
             <p className="eyebrow">الأقسام</p>
-            <h2 id="categories-title">اكتشف عالم العناية</h2>
+            <h2 id="categories-title">تصفح الأقسام</h2>
           </div>
           <p className="categories__intro">
-            كل قسم يجمع شكلًا دوائيًا واحدًا من كتالوج Pharmora، لتصل إلى ما تحتاجه بخطوة واحدة.
+            كل قسم يجمع شكلًا دوائيًا واحدًا من كتالوج Pharmora، لتوصل إلى ما تحتاجه بخطوة واحدة.
           </p>
           <Link to="/categories" className="link categories__all">
-            كل الأقسام
-            <ArrowLeft size={15} strokeWidth={1.7} />
+            عرض جميع الأقسام
+            <ArrowLeft size={15} strokeWidth={1.8} />
           </Link>
         </div>
 
         {isLoading ? (
           <div className="categories__grid">
-            {[0, 1, 2, 3].map((key) => (
+            {[0, 1, 2, 3, 4, 5].map((key) => (
               <div key={key} className="category-tile skeleton" />
             ))}
           </div>
@@ -49,7 +62,7 @@ export function CategoryDiscovery() {
               </div>
               <div className="category-tile__body">
                 <span className="category-tile__label">{category.label}</span>
-                <span className="category-tile__count">{category.count} منتج</span>
+                <span className="category-tile__count">{countLabel(category.count)}</span>
               </div>
             </Link>
           ))}

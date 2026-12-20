@@ -1,66 +1,84 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeft, MapPin } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, MapPin, Search } from 'lucide-react';
 import { useBranch } from '../branch/BranchProvider';
 import { useUi } from '../ui/UiProvider';
 
 export function Hero() {
-  const { branches, branch } = useBranch();
+  const { branch } = useBranch();
   const { openBranchPrompt } = useUi();
-  const deliveryBranches = branches.filter((item) => item.deliveryEnabled);
+  const navigate = useNavigate();
+  const [term, setTerm] = useState('');
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const query = term.trim();
+    if (query.length === 0) {
+      navigate('/products');
+      return;
+    }
+    navigate(`/search?q=${encodeURIComponent(query)}`);
+  };
 
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="container container--wide hero__grid">
         <div className="hero__copy">
-          <p className="eyebrow">Pharmora · صيدلية العناية اليومية</p>
+          <p className="eyebrow">صيدلية Pharmora</p>
           <h1 id="hero-title" className="display hero__title">
-            العناية بصحتك،
-            <br />
-            بأسلوب أبسط.
+            صيدليتك المفضلة
+            <span className="hero__title-accent">في متناول يدك</span>
           </h1>
           <p className="lede hero__lede">
-            كل احتياجاتك الصحية ومنتجات العناية اليومية، في تجربة واحدة تجمع الراحة والثقة والاختيار الذكي.
+            أدوية ومستحضرات عناية من فروع Pharmora، بأسعار واضحة وتوصيل حسب منطقتك، وفريق يتابع طلبك حتى يوصلك.
           </p>
+
+          <form className="hero__search" role="search" onSubmit={submit}>
+            <Search size={18} strokeWidth={1.8} aria-hidden="true" />
+            <input
+              type="search"
+              value={term}
+              onChange={(event) => setTerm(event.target.value)}
+              placeholder="ابحث عن دواء أو منتج صحي..."
+              aria-label="ابحث عن دواء أو منتج صحي"
+            />
+            <button type="submit" className="btn btn--sm">
+              بحث
+            </button>
+          </form>
+
           <div className="hero__actions">
             <Link to="/products" className="btn">
-              اكتشف المنتجات
-              <ArrowLeft size={16} strokeWidth={1.7} />
+              تصفح المنتجات
+              <ArrowLeft size={16} strokeWidth={1.8} />
             </Link>
             <Link to="/categories" className="btn btn--ghost">
-              تسوق الأقسام
+              اكتشف الأقسام
             </Link>
           </div>
-          <dl className="hero__facts">
-            <div>
-              <dt>الأسعار</dt>
-              <dd>تُعرض بحسب الفرع</dd>
-            </div>
-            <div>
-              <dt>الفروع المتاحة للطلب</dt>
-              <dd>{deliveryBranches.length > 0 ? `${deliveryBranches.length} فرع` : 'تُعلن من الإدارة'}</dd>
-            </div>
-            <div>
-              <dt>التوصيل</dt>
-              <dd>داخل نطاق التغطية</dd>
-            </div>
-          </dl>
-        </div>
 
-        <div className="hero__visual">
-          <div className="hero__frame">
-            <img src="/media/hero.webp" alt="منتجات عناية على سطح دافئ بضوء طبيعي" width={1200} height={1500} />
-          </div>
-          <div className="hero__caption">
-            <span className="hero__caption-label">اختيارات العناية</span>
-            <p>منتجات يومية مختارة بعناية، بأسعار واضحة لكل فرع.</p>
-          </div>
           <button type="button" className="hero__branch" onClick={openBranchPrompt}>
-            <MapPin size={15} strokeWidth={1.7} />
+            <MapPin size={16} strokeWidth={1.8} />
             <span>
               <span className="hero__branch-label">فرعك الحالي</span>
               <strong>{branch ? branch.name : 'اختر الفرع'}</strong>
             </span>
           </button>
+        </div>
+
+        <div className="hero__visual">
+          <div className="hero__glow" aria-hidden="true" />
+          <img
+            className="hero__image"
+            src="/media/3d/hero.webp"
+            alt="منتجات صيدلية بتصميم ثلاثي الأبعاد على خلفية فاتحة"
+            width={1200}
+            height={1200}
+          />
+          <div className="hero__card">
+            <span className="hero__card-label">توصيل حسب منطقتك</span>
+            <strong>الرسوم والمدة واضحة قبل تأكيد الطلب</strong>
+          </div>
         </div>
       </div>
     </section>

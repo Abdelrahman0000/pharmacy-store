@@ -6,12 +6,19 @@ import { useCart } from '../features/cart/useCart';
 import { useUi } from '../features/ui/UiProvider';
 import { useAuth } from '../features/auth/AuthProvider';
 
-const LINKS = [
+type NavItem = {
+  to: string;
+  label: string;
+  end?: boolean;
+  hash?: boolean;
+};
+
+const LINKS: NavItem[] = [
   { to: '/', label: 'الرئيسية', end: true },
-  { to: '/products', label: 'اكتشف المنتجات', end: false },
-  { to: '/categories', label: 'الأقسام', end: false },
-  { to: '/offers', label: 'العروض', end: false },
-  { to: '/about', label: 'عن Pharmora', end: false },
+  { to: '/products', label: 'المنتجات' },
+  { to: '/categories', label: 'الأقسام' },
+  { to: '/#services', label: 'خدماتنا', hash: true },
+  { to: '/about', label: 'عنّا' },
 ];
 
 export function SiteHeader() {
@@ -59,16 +66,22 @@ export function SiteHeader() {
         </div>
 
         <nav className="site-nav" aria-label="التنقل الرئيسي">
-          {LINKS.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={({ isActive }) => `site-nav__link${isActive ? ' site-nav__link--active' : ''}`}
-            >
-              {link.label}
-            </NavLink>
-          ))}
+          {LINKS.map((link) =>
+            link.hash ? (
+              <Link key={link.to} to={link.to} className="site-nav__link">
+                {link.label}
+              </Link>
+            ) : (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                className={({ isActive }) => `site-nav__link${isActive ? ' site-nav__link--active' : ''}`}
+              >
+                {link.label}
+              </NavLink>
+            ),
+          )}
         </nav>
 
         <div className="site-header__actions">
@@ -78,7 +91,7 @@ export function SiteHeader() {
               type="search"
               value={term}
               onChange={(event) => setTerm(event.target.value)}
-              placeholder="ابحث عن دواء أو منتج"
+              placeholder="ابحث عن دواء أو منتج صحي..."
               aria-label="ابحث في Pharmora"
             />
           </form>
@@ -117,21 +130,20 @@ export function SiteHeader() {
                 type="search"
                 value={term}
                 onChange={(event) => setTerm(event.target.value)}
-                placeholder="ابحث عن دواء أو منتج"
+                placeholder="ابحث عن دواء أو منتج صحي..."
                 aria-label="ابحث في Pharmora"
               />
             </form>
             <nav className="mobile-menu__nav" aria-label="التنقل">
               {LINKS.map((link) => (
-                <NavLink
+                <Link
                   key={link.to}
                   to={link.to}
-                  end={link.end}
                   className="mobile-menu__link"
                   onClick={() => setMenuOpen(false)}
                 >
                   {link.label}
-                </NavLink>
+                </Link>
               ))}
             </nav>
             <div className="mobile-menu__foot">

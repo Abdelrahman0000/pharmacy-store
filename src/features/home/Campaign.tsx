@@ -1,35 +1,55 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Clock, Wallet } from 'lucide-react';
+
+const POINTS = [
+  { icon: Wallet, label: 'سعر واضح لكل فرع' },
+  { icon: Clock, label: 'مواعيد توصيل حسب المنطقة' },
+  { icon: BadgeCheck, label: 'متابعة الطلب حتى الاستلام' },
+];
 
 export function Campaign() {
   return (
     <section className="campaign" aria-labelledby="campaign-title">
-      <div className="container container--wide campaign__grid">
-        <div className="campaign__copy">
-          <p className="eyebrow campaign__eyebrow">روتين العناية</p>
-          <h2 id="campaign-title" className="campaign__title">
-            اهتم بنفسك.
-            <br />
-            كل يوم.
-          </h2>
-          <p className="campaign__body">
-            روتين بسيط يبدأ بمنتج واحد مناسب: مرطب يناسب بشرتك، أو مكمّل يدعم يومك، أو عناية تحتاجها بعد يوم
-            طويل. اختر ما يناسبك، واترك الباقي علينا.
-          </p>
-          <div className="campaign__actions">
-            <Link to="/products" className="btn btn--light">
-              تسوّق العناية اليومية
-              <ArrowLeft size={16} strokeWidth={1.7} />
-            </Link>
-            <Link to="/categories" className="campaign__link">
-              تصفّح الأقسام
-            </Link>
+      <div className="container container--wide">
+        <div className="campaign__panel">
+          <div className="campaign__copy">
+            <p className="eyebrow campaign__eyebrow">عناية يومية</p>
+            <h2 id="campaign-title" className="campaign__title">
+              لأن صحتك تهمنا
+            </h2>
+            <p className="campaign__body">
+              من دواء تحتاجه اليوم إلى مكمّل يدعم روتينك، كل طلب يوصلك بخطوات بسيطة وبتفاصيل واضحة قبل التأكيد.
+            </p>
+            <ul className="campaign__points">
+              {POINTS.map((point) => {
+                const Icon = point.icon;
+                return (
+                  <li key={point.label}>
+                    <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+                    {point.label}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="campaign__actions">
+              <Link to="/products" className="btn">
+                ابدأ التسوق
+                <ArrowLeft size={16} strokeWidth={1.8} />
+              </Link>
+              <Link to="/about" className="campaign__link">
+                تعرّف على Pharmora
+              </Link>
+            </div>
+          </div>
+          <div className="campaign__figure">
+            <img
+              src="/media/3d/rider.webp"
+              alt="عامل توصيل بدراجة بتصميم ثلاثي الأبعاد"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
-        <figure className="campaign__figure">
-          <img src="/media/campaign.webp" alt="يدان تضعان كريم عناية في ضوء طبيعي هادئ" loading="lazy" decoding="async" />
-          <figcaption>عناية يومية، بلا تعقيد.</figcaption>
-        </figure>
       </div>
     </section>
   );
