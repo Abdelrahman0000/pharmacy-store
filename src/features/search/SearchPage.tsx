@@ -1,36 +1,48 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { useCatalogue } from '../catalog/useCatalogue';
+import { buildEntry } from '../catalog/useCatalogue';
+import { useProductFilter } from '../catalog/useProductFilter';
 import { ProductGrid } from '../../components/ProductGrid';
 import { EmptyState } from '../../components/EmptyState';
 import { useBranch } from '../branch/BranchProvider';
 import { useAddToCart } from '../cart/useAddToCart';
-import { normalizeArabicDigits } from '../../lib/format';
+import { toNumber } from '../../lib/format';
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const initial = params.get('q') ?? '';
   const [draft, setDraft] = useState<string | null>(null);
   const term = draft ?? initial;
-  const { entries, isLoading } = useCatalogue();
   const { branchId } = useBranch();
   const addToCart = useAddToCart();
+  const query = initial.trim();
 
-  const query = normalizeArabicDigits(initial.trim().toLowerCase());
+  const filter = useProductFilter({
+    q: query.length > 0 ? query : undefined,
+    branchId: branchId ?? undefined,
+    limit: 60,
+  });
 
-  const results = useMemo(() => {
-    if (query.length === 0) {
-      return [];
-    }
-    return entries.filter((entry) => {
-      const product = entry.product;
-      return [product.name, product.activeIngredient, product.manufacturer, product.barcode ?? '', product.dosageForm]
-        .join(' ')
-        .toLowerCase()
-        .includes(query);
-    });
-  }, [entries, query]);
+  const entries = useMemo(
+    () =>
+      query.length === 0
+        ? []
+        : (filter.data?.data ?? []).map((product) =>
+            buildEntry(
+              product,
+              product.offers.map((offer) => ({
+                branchProductId: offer.branchProductId,
+                branchId: offer.branchId,
+                branchName: offer.branchName,
+                price: toNumber(offer.price),
+              })),
+            ),
+          ),
+    [filter.data, query],
+  );
+
+  const total = query.length === 0 ? 0 : (filter.data?.meta.total ?? 0);
 
   return (
     <div className="page">
@@ -56,36 +68,43 @@ export function SearchPage() {
             />
           </form>
           <p>
-            البحث يجري على كامل الكتالوج المحمّل من الخادم، لأن الواجهة الخلفية لا توفّر نقطة بحث نصية بعد.
-            النتائج تعرض كل المنتجات المطابقة، بأسعارها حسب الفرع.
+            البحث يجري على الخادم في الاسم والمادة الفعالة والشركة المصنّعة والباركود، والنتائج تعرض
+            أسعارها حسب الفرع.
           </p>
         </header>
 
-        {isLoading ? <div className="skeleton" style={{ height: '16rem' }} /> : null}
+        {filter.isPending && query.length > 0 ? (
+          <div className="skeleton" style={{ height: '16rem' }} />
+        ) : null}
 
-        {!isLoading && query.length > 0 ? (
+        {filter.isError && query.length > 0 ? (
+          <div className="notice" role="alert">
+            تعذر تحميل نتائج البحث من الخادم. اتأكد من الاتصال وحاول تاني.
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() => void filter.refetch()}
+            >
+              إعادة المحاولة
+            </button>
+          </div>
+        ) : null}
+
+        {!filter.isPending && !filter.isError && query.length > 0 ? (
           <p className="catalog__count" style={{ marginBlockEnd: '1.5rem' }}>
-            {results.length} نتيجة عن «{initial.trim()}»
+            {total} نتيجة عن «{query}»
           </p>
         ) : null}
 
-        {!isLoading && query.length > 0 && results.length === 0 ? (
+        {!filter.isPending && !filter.isError && query.length > 0 && total === 0 ? (
           <EmptyState
             title="لا نتائج مطابقة"
             body="جرّب كلمة أقصر، أو اسم المادة الفعالة، أو اسم الشركة المصنّعة."
           />
         ) : null}
 
-        {results.length > 0 ? (
-          <ProductGrid entries={results} branchId={branchId} onAdd={(id) => void addToCart(id)} />
-        ) : null}
-
-        {query.length === 0 && !isLoading ? (
-          <EmptyState
-            eyebrow="ابدأ البحث"
-            title="اكتب اسم المنتج أو المادة الفعالة"
-            body="يمكنك البحث بالاسم التجاري، المادة الفعالة، الشركة المصنّعة، أو الباركود."
-          />
+        {entries.length > 0 ? (
+          <ProductGrid entries={entries} branchId={branchId} onAdd={(id) => void addToCart(id)} />
         ) : null}
       </div>
     </div>

@@ -2,6 +2,9 @@ import { api } from "./http";
 import type {
   AddressLabel,
   Branch,
+  Category,
+  ProductFilterParams,
+  ProductFilterResponse,
   BranchProduct,
   BranchZoneRate,
   Cart,
@@ -24,6 +27,14 @@ export const catalogApi = {
     api.get<Product>(`/products/${id}`).then((r) => r.data),
   branchProducts: () =>
     api.get<BranchProduct[]>("/branch-products").then((r) => r.data),
+  categories: () =>
+    api.get<Category[]>("/categories").then((r) => r.data),
+  category: (key: string) =>
+    api.get<Category>(`/categories/${key}`).then((r) => r.data),
+  filterProducts: (params: ProductFilterParams) =>
+    api
+      .get<ProductFilterResponse>("/products/filter", { params })
+      .then((r) => r.data),
   branches: () => api.get<Branch[]>("/branches").then((r) => r.data),
   zones: () =>
     api

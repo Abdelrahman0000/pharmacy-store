@@ -56,7 +56,7 @@ export function OffersPage() {
                 <div className="offer-row__text">
                   <span className="offer-row__name">{entry.product.name}</span>
                   <span className="offer-row__meta">
-                    {entry.formLabel} · {entry.product.strength} · {entry.product.manufacturer}
+                    {entry.categoryLabel} · {entry.product.strength} · {entry.product.manufacturer}
                   </span>
                 </div>
                 <div className="offer-row__price">

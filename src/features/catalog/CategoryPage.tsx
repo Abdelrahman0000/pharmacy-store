@@ -1,19 +1,45 @@
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useCatalogue } from './useCatalogue';
+import { buildEntry } from './useCatalogue';
+import { useProductFilter } from './useProductFilter';
 import { ProductGrid } from '../../components/ProductGrid';
 import { EmptyState } from '../../components/EmptyState';
 import { useBranch } from '../branch/BranchProvider';
 import { useAddToCart } from '../cart/useAddToCart';
+import { toNumber } from '../../lib/format';
 
 export function CategoryPage() {
-  const { key } = useParams<{ key: string }>();
-  const { entries, categories, isLoading, isError, refetch } = useCatalogue();
+  const { key = '' } = useParams<{ key: string }>();
   const { branchId } = useBranch();
   const addToCart = useAddToCart();
+  const filter = useProductFilter({
+    category: key,
+    branchId: branchId ?? undefined,
+    sort: 'name',
+    limit: 60,
+  });
 
-  const category = categories.find((item) => item.key === key);
-  const products = entries.filter((entry) => entry.formKey === key);
+  const entries = useMemo(
+    () =>
+      (filter.data?.data ?? []).map((product) =>
+        buildEntry(
+          product,
+          product.offers.map((offer) => ({
+            branchProductId: offer.branchProductId,
+            branchId: offer.branchId,
+            branchName: offer.branchName,
+            price: toNumber(offer.price),
+          })),
+        ),
+      ),
+    [filter.data],
+  );
+
+  const category = filter.data?.facets.categories.find((item) => item.key === key);
+  const isLoading = filter.isPending;
+  const isError = filter.isError;
   const unknownCategory = !isLoading && !isError && !category;
+  const label = category?.nameAr ?? 'قسم غير معروف';
 
   return (
     <div className="page">
@@ -24,12 +50,12 @@ export function CategoryPage() {
           <Link to="/categories">الأقسام</Link>
           <span className="breadcrumbs__sep">/</span>
           <span aria-current="page">
-            {isLoading ? 'جارٍ التحميل…' : category?.label ?? 'قسم غير معروف'}
+            {isLoading ? 'جارٍ التحميل…' : label}
           </span>
         </nav>
 
         <header className="page-head">
-          <h1>{isLoading ? 'جارٍ التحميل…' : category?.label ?? 'قسم غير معروف'}</h1>
+          <h1>{isLoading ? 'جارٍ التحميل…' : label}</h1>
           <p>
             {isLoading
               ? 'بنجهّز منتجات القسم من الكتالوج.'
@@ -37,8 +63,8 @@ export function CategoryPage() {
                 ? 'تعذر تحميل الكتالوج، فمش واضح إذا كان القسم فيه منتجات.'
                 : unknownCategory
                   ? 'مفيش قسم بالاسم ده في الكتالوج.'
-                  : products.length > 0
-                    ? `${products.length} منتج في هذا القسم، بأسعار تُعرض بحسب الفرع.`
+                  : entries.length > 0
+                    ? `${entries.length} منتج في هذا القسم، بأسعار تُعرض بحسب الفرع.`
                     : 'لا توجد منتجات منشورة في هذا القسم حتى الآن.'}
           </p>
         </header>
@@ -51,7 +77,7 @@ export function CategoryPage() {
             <button
               type="button"
               className="btn btn--ghost btn--sm"
-              onClick={() => refetch()}
+              onClick={() => void filter.refetch()}
             >
               إعادة المحاولة
             </button>
@@ -70,7 +96,7 @@ export function CategoryPage() {
           />
         ) : null}
 
-        {!isLoading && !isError && category && products.length === 0 ? (
+        {!isLoading && !isError && category && entries.length === 0 ? (
           <EmptyState
             title="القسم فارغ حاليًا"
             body="تظهر المنتجات هنا بعد إضافتها إلى الكتالوج."
@@ -82,8 +108,8 @@ export function CategoryPage() {
           />
         ) : null}
 
-        {products.length > 0 ? (
-          <ProductGrid entries={products} branchId={branchId} onAdd={(id) => void addToCart(id)} />
+        {entries.length > 0 ? (
+          <ProductGrid entries={entries} branchId={branchId} onAdd={(id) => void addToCart(id)} />
         ) : null}
       </div>
     </div>
