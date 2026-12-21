@@ -120,14 +120,21 @@ optional, not required.
 
 ## 5. Local preview server
 
-`preview/api.mjs` is a small Node server that mirrors the shapes above with
-demo data, so the interface can be reviewed while the deployed database is
-empty. It is development tooling only:
+`preview/api.mjs` is a small Node server with fictional demo data. It exists for
+local development and for exercising the UI in isolation, not as a stand-in for
+production:
 
-- It is not imported by the app and is not part of the production bundle.
-- Its data (products, prices, branches, zones, the demo account) is fictional.
-- It answers `/orders` with `403`, exactly like the real API does for a
-  customer, so the storefront never depends on data the real API would refuse.
+- Production runs on the real backend and its own database, which is populated
+  (section 2). The deployed storefront never calls the preview server, and the
+  preview server is not part of the production bundle or the deployment.
+- Its data (products, prices, branches, zones, the demo account, orders created
+  through its checkout) is fictional and lives in memory only.
+- It mirrors the customer-facing shapes: `/orders/mine` returns only the signed-in
+  user's orders with `page`/`limit` pagination and `{ data, meta }`, and
+  `/orders/mine/:id` returns the full order for its owner and `404` for anyone
+  else. Staff routes such as `/orders` answer `403` exactly like the real API
+  does for a customer, so the storefront never depends on data the real API
+  would refuse.
 
 Run it with `npm run api` (port 4000) and the app with `npm run dev`.
 
