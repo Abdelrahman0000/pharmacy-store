@@ -65,7 +65,9 @@ export function CategoryDiscovery() {
                 <img
                   src={category.image}
                   alt=""
-                  loading="lazy"
+                  width={320}
+                  height={320}
+                  loading={index < 6 ? "eager" : "lazy"}
                   decoding="async"
                 />
               </div>
