@@ -1,30 +1,49 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { useCatalogue } from './useCatalogue';
-import { useCatalogFilters } from './useCatalogFilters';
-import { CatalogFilters } from './CatalogFilters';
-import { ProductGrid } from '../../components/ProductGrid';
-import { EmptyState } from '../../components/EmptyState';
-import { useBranch } from '../branch/BranchProvider';
-import { useAddToCart } from '../cart/useAddToCart';
-import { useUi } from '../ui/UiProvider';
-import type { SortKey } from './catalogTypes';
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Search, SlidersHorizontal, X } from "lucide-react";
+import { useCatalogue } from "./useCatalogue";
+import { useCatalogFilters } from "./useCatalogFilters";
+import { CatalogFilters } from "./CatalogFilters";
+import { ProductGrid } from "../../components/ProductGrid";
+import { EmptyState } from "../../components/EmptyState";
+import { useBranch } from "../branch/BranchProvider";
+import { useAddToCart } from "../cart/useAddToCart";
+import { useUi } from "../ui/UiProvider";
+import type { SortKey } from "./catalogTypes";
 
 const PAGE_SIZE = 12;
 
 export function CatalogPage() {
-  const { entries, categories, manufacturers, isLoading, isEmpty } = useCatalogue();
+  const {
+    entries,
+    categories,
+    manufacturers,
+    isLoading,
+    isEmpty,
+    isError,
+    refetch,
+  } = useCatalogue();
   const { branchId, branch } = useBranch();
   const { openBranchPrompt } = useUi();
   const addToCart = useAddToCart();
-  const { state, results, toggle, setPrescriptionOnly, setBranchOnly, setSort, reset } = useCatalogFilters(entries, branchId);
+  const {
+    state,
+    results,
+    toggle,
+    setPrescriptionOnly,
+    setBranchOnly,
+    setSort,
+    reset,
+  } = useCatalogFilters(entries, branchId);
   const [visible, setVisible] = useState(PAGE_SIZE);
-  const [term, setTerm] = useState('');
+  const [term, setTerm] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const activeCount =
-    state.forms.length + state.makers.length + (state.prescriptionOnly ? 1 : 0) + (state.branchOnly ? 1 : 0);
+    state.forms.length +
+    state.makers.length +
+    (state.prescriptionOnly ? 1 : 0) +
+    (state.branchOnly ? 1 : 0);
 
   const searched = useMemo(() => {
     const query = term.trim().toLowerCase();
@@ -32,8 +51,13 @@ export function CatalogPage() {
       return results;
     }
     return results.filter((entry) =>
-      [entry.product.name, entry.product.manufacturer, entry.product.activeIngredient, entry.product.strength]
-        .join(' ')
+      [
+        entry.product.name,
+        entry.product.manufacturer,
+        entry.product.activeIngredient,
+        entry.product.strength,
+      ]
+        .join(" ")
         .toLowerCase()
         .includes(query),
     );
@@ -54,12 +78,16 @@ export function CatalogPage() {
           <div className="catalog-head__text">
             <h1>تصفح المنتجات</h1>
             <p>
-              كل منتج في Pharmora مرتبط بفرع يبيعه بسعره الخاص. اختر فرعك لترى السعر الدقيق والتوافر، أو تصفّح
-              الأسعار المتاحة في كل الفروع.
+              كل منتج في Pharmora مرتبط بفرع يبيعه بسعره الخاص. اختر فرعك لترى
+              السعر الدقيق والتوافر، أو تصفّح الأسعار المتاحة في كل الفروع.
             </p>
           </div>
 
-          <form className="catalog-search" role="search" onSubmit={(event) => event.preventDefault()}>
+          <form
+            className="catalog-search"
+            role="search"
+            onSubmit={(event) => event.preventDefault()}
+          >
             <Search size={17} strokeWidth={1.8} aria-hidden="true" />
             <input
               type="search"
@@ -72,7 +100,12 @@ export function CatalogPage() {
               aria-label="ابحث في المنتجات"
             />
             {term.length > 0 ? (
-              <button type="button" className="catalog-search__clear" onClick={() => setTerm('')} aria-label="مسح البحث">
+              <button
+                type="button"
+                className="catalog-search__clear"
+                onClick={() => setTerm("")}
+                aria-label="مسح البحث"
+              >
                 <X size={15} strokeWidth={1.8} />
               </button>
             ) : null}
@@ -86,12 +119,20 @@ export function CatalogPage() {
               <>
                 <span className="catalog__dot" aria-hidden="true" />
                 الفرع الحالي: <strong>{branch.name}</strong>
-                <button type="button" className="link catalog__branch-change" onClick={openBranchPrompt}>
+                <button
+                  type="button"
+                  className="link catalog__branch-change"
+                  onClick={openBranchPrompt}
+                >
                   تغيير
                 </button>
               </>
             ) : (
-              <button type="button" className="link catalog__branch-change" onClick={openBranchPrompt}>
+              <button
+                type="button"
+                className="link catalog__branch-change"
+                onClick={openBranchPrompt}
+              >
                 اختر فرعك لعرض السعر الدقيق
               </button>
             )}
@@ -106,12 +147,18 @@ export function CatalogPage() {
             >
               <SlidersHorizontal size={15} strokeWidth={1.8} />
               التصفية
-              {activeCount > 0 ? <span className="catalog__badge">{activeCount}</span> : null}
+              {activeCount > 0 ? (
+                <span className="catalog__badge">{activeCount}</span>
+              ) : null}
             </button>
 
             <label className="catalog__sort">
               ترتيب
-              <select className="select" value={state.sort} onChange={(event) => setSort(event.target.value as SortKey)}>
+              <select
+                className="select"
+                value={state.sort}
+                onChange={(event) => setSort(event.target.value as SortKey)}
+              >
                 <option value="newest">الأحدث</option>
                 <option value="price-asc">السعر: من الأقل</option>
                 <option value="price-desc">السعر: من الأعلى</option>
@@ -122,7 +169,9 @@ export function CatalogPage() {
         </div>
 
         <div className="catalog">
-          <div className={`catalog__filters${filtersOpen ? ' catalog__filters--open' : ''}`}>
+          <div
+            className={`catalog__filters${filtersOpen ? " catalog__filters--open" : ""}`}
+          >
             <button
               type="button"
               className="catalog__filters-scrim"
@@ -132,7 +181,12 @@ export function CatalogPage() {
             <div className="catalog__filters-panel">
               <div className="catalog__filters-head">
                 <span>تصفية النتائج</span>
-                <button type="button" className="icon-btn" onClick={() => setFiltersOpen(false)} aria-label="إغلاق">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => setFiltersOpen(false)}
+                  aria-label="إغلاق"
+                >
                   <X size={17} strokeWidth={1.8} />
                 </button>
               </div>
@@ -143,14 +197,18 @@ export function CatalogPage() {
                 selectedMakers={state.makers}
                 prescriptionOnly={state.prescriptionOnly}
                 inBranchOnly={state.branchOnly}
-                onToggleForm={(key) => toggle('forms', key)}
-                onToggleMaker={(maker) => toggle('makers', maker)}
+                onToggleForm={(key) => toggle("forms", key)}
+                onToggleMaker={(maker) => toggle("makers", maker)}
                 onPrescriptionChange={setPrescriptionOnly}
                 onBranchOnlyChange={setBranchOnly}
                 onReset={reset}
                 hasBranch={branchId !== null}
               />
-              <button type="button" className="btn btn--block catalog__filters-apply" onClick={() => setFiltersOpen(false)}>
+              <button
+                type="button"
+                className="btn btn--block catalog__filters-apply"
+                onClick={() => setFiltersOpen(false)}
+              >
                 عرض النتائج
               </button>
             </div>
@@ -165,7 +223,19 @@ export function CatalogPage() {
               </div>
             ) : null}
 
-            {!isLoading && isEmpty ? (
+            {!isLoading && isError ? (
+              <div className="notice" role="alert">
+                تعذر تحميل المنتجات من الخادم. اتأكد من الاتصال وحاول تاني.
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => refetch()}
+                >
+                  إعادة المحاولة
+                </button>
+              </div>
+            ) : null}
+            {!isLoading && !isError && isEmpty ? (
               <EmptyState
                 eyebrow="الكتالوج"
                 title="الكتالوج فارغ الآن"
@@ -183,7 +253,7 @@ export function CatalogPage() {
                     type="button"
                     className="btn btn--ghost btn--sm"
                     onClick={() => {
-                      setTerm('');
+                      setTerm("");
                       reset();
                     }}
                   >
@@ -194,12 +264,20 @@ export function CatalogPage() {
             ) : null}
 
             {shown.length > 0 ? (
-              <ProductGrid entries={shown} branchId={branchId} onAdd={(id) => void addToCart(id)} />
+              <ProductGrid
+                entries={shown}
+                branchId={branchId}
+                onAdd={(id) => void addToCart(id)}
+              />
             ) : null}
 
             {searched.length > visible ? (
               <div className="catalog__more">
-                <button type="button" className="btn btn--ghost" onClick={() => setVisible((current) => current + PAGE_SIZE)}>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={() => setVisible((current) => current + PAGE_SIZE)}
+                >
                   عرض المزيد ({searched.length - visible})
                 </button>
               </div>

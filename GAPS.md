@@ -50,6 +50,9 @@ Authenticated customer (Bearer JWT):
 | GET | `/notifications/unread-count` | |
 | PATCH | `/notifications/:id/read` | |
 
+Customer order history (used by the storefront): `/orders/mine` (paged),
+`/orders/mine/:id`. Both are read-only and scoped to the signed-in user.
+
 Staff only (the storefront does not call these): `/orders`, `/orders/:id`,
 `/sales`, `/purchases`, `/inventory/*`, `/suppliers`, `/staff`, `/batches`,
 `/products/all`, `/products/manage/:id`, `/branch-products/manage`.
@@ -90,9 +93,9 @@ For a deployed storefront, one of these is required:
 | No category model and no category endpoint | Categories are derived from `Product.dosageForm` (tablet, capsule, syrup, cream, drops, spray, …), labelled in Arabic in `src/lib/dosage.ts`. The section exists only for forms present in the catalogue. |
 | No discount field on products or branch prices | The offers page shows no invented discounts. It lists products whose price genuinely differs between branches, with the difference and the cheapest branch, and says so. |
 | No product images in the data | One fixed product placeholder (`src/components/ProductMedia.tsx` → `src/lib/dosage.ts`), used for every product without `imageUrl`. Swapping it is a one-line change. |
-| No customer order history or tracking endpoint | After checkout the order returned by `POST /checkout` is shown in full and archived in this browser. `/orders` lists that archive and states that server-side history is not available to customers yet. |
+| Order history is read-only and has no live tracking | `/orders` and `/orders/:id` read from `GET /orders/mine` and `GET /orders/mine/:id`, so history follows the account across devices. There is no push or polling endpoint for live status, so the page shows the last state the server returned. Orders are also archived locally as a fallback when the request fails. |
 | No search, filter, sort or pagination on `/products` | The client loads the catalogue once and filters/sorts/paginates locally. This is stated on the search page. |
-| Cart requires authentication | Guests get a local cart that is pushed to the server cart right after sign-in (`src/features/cart/guestCart.ts`). |
+| Cart requires authentication | There is no guest cart. Adding an item while signed out sends the user to `/login?redirect=<current page>`, and the pending item is added to the server cart after sign-in (`src/features/cart/useAddToCart.ts`). |
 | Cart is bound to one branch | Adding an item from another branch returns `409`; the UI surfaces the message and asks the user to clear the cart. |
 | Prices only exist per branch (`BranchProduct`) | Until a branch is chosen, cards show the lowest price across branches with «من». Choosing a branch switches every price to that branch. |
 | No branch phone, opening hours or public schedule endpoint | The footer lists only real branch names and addresses; nothing about hours or contact is invented. |

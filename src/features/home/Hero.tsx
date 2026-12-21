@@ -24,14 +24,14 @@ export function Hero() {
     <section className="hero" aria-labelledby="hero-title">
       <div className="container container--wide hero__grid">
         <div className="hero__copy">
-          <p className="eyebrow">صحة وجمال</p>
+          <p className="eyebrow">صيدلية Pharmora</p>
           <h1 id="hero-title" className="display hero__title">
-            عنايتك اليومية
-            <span className="hero__title-accent">تبدأ من هنا</span>
+            صيدليتك المفضلة
+            <span className="hero__title-accent">في متناول يدك</span>
           </h1>
           <p className="lede hero__lede">
-            عناية بالبشرة والجسم، روتين عناية يومي، ومنتجات صحية وجمالية مختارة
-            من فروع Pharmora — بأسعار واضحة وتوصيل حسب منطقتك.
+            أدوية ومستحضرات عناية يومية من فروع Pharmora، بأسعار واضحة لكل فرع،
+            وتوصيل حسب منطقتك، وتصفح سهل يوصلك للي محتاجه بسرعة.
           </p>
 
           <form className="hero__search" role="search" onSubmit={submit}>
@@ -40,8 +40,8 @@ export function Hero() {
               type="search"
               value={term}
               onChange={(event) => setTerm(event.target.value)}
-              placeholder="ابحث عن منتج عناية أو منتج صحي..."
-              aria-label="ابحث عن منتج عناية أو منتج صحي"
+              placeholder="ابحث عن دواء أو منتج عناية..."
+              aria-label="ابحث عن دواء أو منتج عناية"
             />
             <button type="submit" className="btn btn--sm">
               بحث
@@ -50,7 +50,7 @@ export function Hero() {
 
           <div className="hero__actions">
             <Link to="/products" className="btn">
-              تسوّق الصحة والجمال
+              تصفح المنتجات
               <ArrowLeft size={16} strokeWidth={1.8} />
             </Link>
             <Link to="/categories" className="btn btn--ghost">

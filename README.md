@@ -54,11 +54,12 @@ src/
   features/
     auth/         sign-in, registration, verification, password reset, guard
     branch/       selected branch context and branch dialog
-    cart/         server cart, guest cart, drawer
+    cart/         server cart, add-to-cart intent, drawer
     catalog/      catalogue data, filters, listing, categories, offers
     checkout/     address form, checkout, confirmation
+    notifications/ notification bell, drawer, copy per event type
+    orders/       order history from the API, local fallback
     home/         homepage sections, about, 404
-    orders/       local order archive, list and detail
     product/      product detail
     search/       search results
     ui/           drawer and dialog orchestration
