@@ -44,6 +44,7 @@ export const productPhotos: Record<number, string> = {
   43: "/products/43.webp",
   44: "/products/44.webp",
   45: "/products/45.webp",
+  46: "/products/46.webp",
   47: "/products/47.webp",
   48: "/products/48.webp",
   49: "/products/49.webp",
