@@ -3338,3 +3338,7 @@
   block-size: 0;
   background: transparent;
 }
+
+[data-theme='dark'] .featured {
+  background: linear-gradient(180deg, var(--card) 0%, var(--white) 100%);
+}
