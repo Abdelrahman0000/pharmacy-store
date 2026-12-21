@@ -3302,3 +3302,31 @@
     font-size: 0.66rem;
   }
 }
+
+.product-card {
+  --media-h: 172px;
+}
+
+@media (max-width: 900px) {
+  .product-card {
+    --media-h: 150px;
+  }
+}
+
+@media (max-width: 620px) {
+  .product-card {
+    --media-h: 136px;
+  }
+}
+
+.product-card .product-card__add {
+  inset-block-start: calc(var(--media-h) - 2.9rem);
+  inset-block-end: auto;
+  inset-inline-start: 0.6rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+[data-theme='dark'] .category-tile:nth-child(n) .category-tile__media {
+  background: var(--surface);
+}
