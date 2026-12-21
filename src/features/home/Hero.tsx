@@ -1,20 +1,20 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Search } from 'lucide-react';
-import { useBranch } from '../branch/BranchProvider';
-import { useUi } from '../ui/UiProvider';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, MapPin, Search } from "lucide-react";
+import { useBranch } from "../branch/BranchProvider";
+import { useUi } from "../ui/UiProvider";
 
 export function Hero() {
   const { branch } = useBranch();
   const { openBranchPrompt } = useUi();
   const navigate = useNavigate();
-  const [term, setTerm] = useState('');
+  const [term, setTerm] = useState("");
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const query = term.trim();
     if (query.length === 0) {
-      navigate('/products');
+      navigate("/products");
       return;
     }
     navigate(`/search?q=${encodeURIComponent(query)}`);
@@ -24,13 +24,14 @@ export function Hero() {
     <section className="hero" aria-labelledby="hero-title">
       <div className="container container--wide hero__grid">
         <div className="hero__copy">
-          <p className="eyebrow">صيدلية Pharmora</p>
+          <p className="eyebrow">صحة وجمال</p>
           <h1 id="hero-title" className="display hero__title">
             صيدليتك المفضلة
             <span className="hero__title-accent">في متناول يدك</span>
           </h1>
           <p className="lede hero__lede">
-            أدوية ومستحضرات عناية من فروع Pharmora، بأسعار واضحة وتوصيل حسب منطقتك، وفريق يتابع طلبك حتى يوصلك.
+            عناية بالبشرة والجسم، روتين عناية يومي، ومنتجات صحية وجمالية مختارة
+            من فروع Pharmora — بأسعار واضحة وتوصيل حسب منطقتك.
           </p>
 
           <form className="hero__search" role="search" onSubmit={submit}>
@@ -39,8 +40,8 @@ export function Hero() {
               type="search"
               value={term}
               onChange={(event) => setTerm(event.target.value)}
-              placeholder="ابحث عن دواء أو منتج صحي..."
-              aria-label="ابحث عن دواء أو منتج صحي"
+              placeholder="ابحث عن منتج عناية أو منتج صحي..."
+              aria-label="ابحث عن منتج عناية أو منتج صحي"
             />
             <button type="submit" className="btn btn--sm">
               بحث
@@ -49,7 +50,7 @@ export function Hero() {
 
           <div className="hero__actions">
             <Link to="/products" className="btn">
-              تصفح المنتجات
+              تسوّق الصحة والجمال
               <ArrowLeft size={16} strokeWidth={1.8} />
             </Link>
             <Link to="/categories" className="btn btn--ghost">
@@ -57,11 +58,15 @@ export function Hero() {
             </Link>
           </div>
 
-          <button type="button" className="hero__branch" onClick={openBranchPrompt}>
+          <button
+            type="button"
+            className="hero__branch"
+            onClick={openBranchPrompt}
+          >
             <MapPin size={16} strokeWidth={1.8} />
             <span>
               <span className="hero__branch-label">فرعك الحالي</span>
-              <strong>{branch ? branch.name : 'اختر الفرع'}</strong>
+              <strong>{branch ? branch.name : "اختر الفرع"}</strong>
             </span>
           </button>
         </div>
@@ -71,7 +76,7 @@ export function Hero() {
           <img
             className="hero__image"
             src="/media/3d/hero.webp"
-            alt="منتجات صيدلية بتصميم ثلاثي الأبعاد على خلفية فاتحة"
+            alt="منتجات عناية وصحة بتصميم ثلاثي الأبعاد"
             width={1200}
             height={1200}
           />

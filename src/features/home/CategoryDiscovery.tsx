@@ -1,13 +1,13 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
-import { useCatalogue } from '../catalog/useCatalogue';
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { useCatalogue } from "../catalog/useCatalogue";
 
 function countLabel(count: number): string {
   if (count === 1) {
-    return 'منتج واحد';
+    return "منتج واحد";
   }
   if (count === 2) {
-    return 'منتجان';
+    return "منتجان";
   }
   if (count <= 10) {
     return `${count} منتجات`;
@@ -28,7 +28,8 @@ export function CategoryDiscovery() {
             <h2 id="categories-title">تصفح الأقسام</h2>
           </div>
           <p className="categories__intro">
-            كل قسم يجمع شكلًا دوائيًا واحدًا من كتالوج Pharmora، لتوصل إلى ما تحتاجه بخطوة واحدة.
+            أقسام العناية بالبشرة والجسم والروتين اليومي والمنتجات الصحية، كلها
+            في مكان واحد.
           </p>
           <Link to="/categories" className="link categories__all">
             عرض جميع الأقسام
@@ -46,7 +47,10 @@ export function CategoryDiscovery() {
 
         {!isLoading && visible.length === 0 ? (
           <div className="categories__empty">
-            <p>لم تُضف منتجات إلى الكتالوج بعد. تظهر الأقسام تلقائيًا مع أول منتج يُنشر.</p>
+            <p>
+              لم تُضف منتجات إلى الكتالوج بعد. تظهر الأقسام تلقائيًا مع أول منتج
+              يُنشر.
+            </p>
           </div>
         ) : null}
 
@@ -58,11 +62,18 @@ export function CategoryDiscovery() {
               className={`category-tile category-tile--${index + 1}`}
             >
               <div className="category-tile__media">
-                <img src={category.image} alt="" loading="lazy" decoding="async" />
+                <img
+                  src={category.image}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div className="category-tile__body">
                 <span className="category-tile__label">{category.label}</span>
-                <span className="category-tile__count">{countLabel(category.count)}</span>
+                <span className="category-tile__count">
+                  {countLabel(category.count)}
+                </span>
               </div>
             </Link>
           ))}

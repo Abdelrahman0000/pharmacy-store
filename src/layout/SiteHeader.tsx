@@ -121,7 +121,7 @@ export function SiteHeader() {
               type="search"
               value={term}
               onChange={(event) => setTerm(event.target.value)}
-              placeholder="ابحث عن دواء أو منتج صحي..."
+              placeholder="ابحث عن منتج عناية أو منتج صحي..."
               aria-label="ابحث في Pharmora"
             />
           </form>
@@ -202,7 +202,7 @@ export function SiteHeader() {
                 type="search"
                 value={term}
                 onChange={(event) => setTerm(event.target.value)}
-                placeholder="ابحث عن دواء أو منتج صحي..."
+                placeholder="ابحث عن منتج عناية أو منتج صحي..."
                 aria-label="ابحث في Pharmora"
               />
             </form>
