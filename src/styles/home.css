@@ -288,10 +288,10 @@
 }
 
 .category-tile__media img {
-  inline-size: 78%;
-  block-size: 78%;
+  inline-size: 84%;
+  block-size: 84%;
   object-fit: contain;
-  filter: drop-shadow(0 10px 22px rgba(16, 42, 86, 0.14));
+  filter: drop-shadow(0 14px 26px rgba(16, 42, 86, 0.16));
   transition: transform 0.35s var(--ease);
 }
 
@@ -987,4 +987,9 @@
   .product-grid--3 {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+
+.section {
+  scroll-margin-top: 6.5rem;
 }
