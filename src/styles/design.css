@@ -344,9 +344,9 @@
   overflow: hidden;
   padding-block: clamp(2.5rem, 5vw, 4.75rem) clamp(2.75rem, 5vw, 5rem);
   background:
-    radial-gradient(120% 90% at 100% 0%, #e6f7ff 0%, rgba(230, 247, 255, 0) 55%),
-    radial-gradient(90% 80% at 0% 10%, var(--brand-50) 0%, rgba(238, 251, 246, 0) 60%),
-    linear-gradient(180deg, #fbfdff, #f4f9ff);
+    radial-gradient(120% 90% at 100% 0%, var(--hero-wash) 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 10%, var(--brand-50) 0%, transparent 60%),
+    linear-gradient(180deg, var(--hero-top), var(--hero-bottom));
 }
 
 .hero__grid {
@@ -2117,8 +2117,9 @@
     max-block-size: calc(100vh - 7rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-inline-end: 0.3rem;
+    padding-inline-end: 0.85rem;
     scrollbar-width: thin;
+    scrollbar-gutter: stable;
   }
 
   .catalog__filters-panel::-webkit-scrollbar {
@@ -3016,6 +3017,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding-inline: 1.1rem;
+    scrollbar-gutter: stable;
   }
 
   .filter-panel__footer {
@@ -3159,4 +3161,40 @@
 .panel__head .btn {
   flex: none;
   white-space: nowrap;
+}
+
+.catalog__filters-panel,
+.filter-panel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.catalog__filters-panel::-webkit-scrollbar,
+.filter-panel::-webkit-scrollbar {
+  inline-size: 6px;
+  block-size: 6px;
+}
+
+.catalog__filters-panel::-webkit-scrollbar-track,
+.filter-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.catalog__filters-panel::-webkit-scrollbar-thumb,
+.filter-panel::-webkit-scrollbar-thumb {
+  border-radius: var(--r-pill);
+  background: var(--border);
+}
+
+.catalog__filters-panel::-webkit-scrollbar-thumb:hover,
+.filter-panel::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-300);
+}
+
+[data-theme='dark'] .product-media--art {
+  background: var(--card);
+}
+
+[data-theme='dark'] .product-media--art img {
+  filter: none;
 }

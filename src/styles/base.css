@@ -39,6 +39,9 @@
   --footer-line: transparent;
   --action-surface: #102a56;
   --action-ink: #ffffff;
+  --hero-wash: #e6f7ff;
+  --hero-top: #fbfdff;
+  --hero-bottom: #f4f9ff;
 
   --cat-medicines: #fff8e8;
   --cat-personal: #f2f0ff;
@@ -684,6 +687,9 @@ ol {
   --footer-line: #2b3036;
   --action-surface: #08a878;
   --action-ink: #04120d;
+  --hero-wash: #1b2530;
+  --hero-top: #171a1e;
+  --hero-bottom: #1e2226;
   --border: #2b3036;
   --text: #d5dae1;
   --muted: #9aa2ad;
