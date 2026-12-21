@@ -19,7 +19,9 @@ const LINKS: NavItem[] = [
   { to: "/products", label: "المنتجات" },
   { to: "/categories", label: "الأقسام" },
   { to: "/#services", label: "خدماتنا", hash: true },
+  { to: "/branches", label: "الفروع" },
   { to: "/about", label: "عنّا" },
+  { to: "/contact", label: "تواصل" },
 ];
 
 export function SiteHeader() {

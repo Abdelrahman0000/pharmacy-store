@@ -1,29 +1,11 @@
-import { Link } from "react-router-dom";
-import { MapPin, Package, ShieldCheck, Truck } from "lucide-react";
 import { useBranch } from "../branch/BranchProvider";
-
-type Section = {
-  id: string;
-  eyebrow: string;
-  title: string;
-  body: string[];
-  image: string;
-  alt: string;
-  points?: { icon: "package" | "shield" | "truck" | "pin"; text: string }[];
-};
-
-const ICONS = {
-  package: Package,
-  shield: ShieldCheck,
-  truck: Truck,
-  pin: MapPin,
-};
+import { ContentPage, type ContentBlock } from "./ContentPage";
 
 export function AboutPage() {
   const { branches } = useBranch();
   const active = branches.filter((branch) => branch.isActive);
 
-  const sections: Section[] = [
+  const blocks: ContentBlock[] = [
     {
       id: "who",
       eyebrow: "مين إحنا",
@@ -80,91 +62,35 @@ export function AboutPage() {
       id: "branches",
       eyebrow: "الفروع",
       title: active.length > 0 ? `${active.length} فروع منشورة على النظام` : "الفروع تُنشر من إدارة الصيدلية",
-      body: [
-        "كل فرع بيظهر بعنوانه، والكتالوج والأسعار اللي بتشوفهم بيتحددوا من الفرع اللي تختاره إنت.",
-      ],
+      body: ["كل فرع بيظهر بعنوانه، والكتالوج والأسعار اللي بتشوفهم بيتحددوا من الفرع اللي تختاره إنت."],
       image: "/media/about-branch.webp",
       alt: "رندر ثلاثي الأبعاد لواجهة فرع صيدلية",
+      extra:
+        active.length > 0 ? (
+          <ul className="about-branches">
+            {active.map((branch) => (
+              <li key={branch.id}>
+                <span className="about-branches__name">{branch.name}</span>
+                <span className="about-branches__address">{branch.address}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null,
     },
   ];
 
   return (
-    <div className="page about-page">
-      <div className="container">
-        <nav className="breadcrumbs" aria-label="مسار التصفح">
-          <Link to="/">الرئيسية</Link>
-          <span className="breadcrumbs__sep">/</span>
-          <span aria-current="page">عن Pharmora</span>
-        </nav>
-
-        <header className="about-hero">
-          <p className="eyebrow">عن Pharmora</p>
-          <h1>صيدلية سلسلة فروع، بأسعار بتتغير بحسب الفرع</h1>
-          <p className="about-hero__body">
-            الكتالوج مشترك، وكل فرع بيحدد سعره وتوافره. الصفحة دي بتشرح إزاي النظام شغال، وإزاي السعر
-            والتوافر اللي بتشوفهم بيرجعوا لفرعك إنت.
-          </p>
-        </header>
-
-        <div className="about-sections">
-          {sections.map((section, index) => (
-            <section
-              key={section.id}
-              id={section.id}
-              className={`about-section${index % 2 === 1 ? " about-section--flip" : ""}`}
-              aria-labelledby={`${section.id}-title`}
-            >
-              <div className="about-section__text">
-                <p className="eyebrow">{section.eyebrow}</p>
-                <h2 id={`${section.id}-title`}>{section.title}</h2>
-                {section.body.map((paragraph) => (
-                  <p key={paragraph.slice(0, 24)} className="about-section__body">
-                    {paragraph}
-                  </p>
-                ))}
-                {section.points ? (
-                  <ul className="about-section__points">
-                    {section.points.map((point) => {
-                      const Icon = ICONS[point.icon];
-                      return (
-                        <li key={point.text}>
-                          <Icon size={15} strokeWidth={1.8} />
-                          {point.text}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : null}
-                {section.id === "branches" && active.length > 0 ? (
-                  <ul className="about-branches">
-                    {active.map((branch) => (
-                      <li key={branch.id}>
-                        <span className="about-branches__name">{branch.name}</span>
-                        <span className="about-branches__address">{branch.address}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-              <figure className="about-section__media">
-                <img src={section.image} alt={section.alt} loading="lazy" decoding="async" />
-              </figure>
-            </section>
-          ))}
-        </div>
-
-        <div className="about-cta">
-          <p>ابدأ من الكتالوج، واختار فرعك عشان تشوف السعر والتوافر الحقيقي.</p>
-          <div className="about-cta__actions">
-            <Link to="/products" className="btn btn--sm">
-              تصفّح المنتجات
-            </Link>
-            <Link to="/offers" className="btn btn--ghost btn--sm">
-              فروق الأسعار بين الفروع
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ContentPage
+      crumb="عن Pharmora"
+      eyebrow="عن Pharmora"
+      title="صيدلية سلسلة فروع، بأسعار بتتغير بحسب الفرع"
+      lead="الكتالوج مشترك، وكل فرع بيحدد سعره وتوافره. الصفحة دي بتشرح إزاي النظام شغال، وإزاي السعر والتوافر اللي بتشوفهم بيرجعوا لفرعك إنت."
+      blocks={blocks}
+      ctaText="ابدأ من الكتالوج، واختار فرعك عشان تشوف السعر والتوافر الحقيقي."
+      ctaActions={[
+        { to: "/products", label: "تصفّح المنتجات" },
+        { to: "/offers", label: "فروق الأسعار بين الفروع", ghost: true },
+      ]}
+    />
   );
 }

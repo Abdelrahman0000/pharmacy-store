@@ -36,6 +36,8 @@ export function SiteFooter() {
             <div className="site-footer__col">
               <h4>Pharmora</h4>
               <Link to="/about">عنّا</Link>
+              <Link to="/branches">الفروع</Link>
+              <Link to="/contact">تواصل</Link>
               <Link to="/#services">خدماتنا</Link>
               <Link to="/products">المنتجات</Link>
             </div>
