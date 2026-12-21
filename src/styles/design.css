@@ -1246,6 +1246,7 @@
 }
 
 .cart-table__row {
+  padding: 0.95rem 1.15rem;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: #ffffff;
@@ -1697,4 +1698,23 @@
     inset-block-end: 0.6rem;
     inline-size: 58%;
   }
+}
+
+.branch-card__name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.branch-card__address {
+  margin-block-start: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.branch-card__meta {
+  margin-block-start: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--muted);
 }

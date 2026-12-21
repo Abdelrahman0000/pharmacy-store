@@ -4,10 +4,15 @@ import { STATUS_FLOW, statusLabel } from "./statusLabels";
 import { formatDateTime, formatMoney, formatWindow } from "../../lib/format";
 import { Price } from "../../components/Price";
 import { EmptyState } from "../../components/EmptyState";
+import { useBranch } from "../branch/BranchProvider";
 
 export function OrderPage() {
   const { id } = useParams<{ id: string }>();
   const { order, isLoading } = useMyOrder(Number(id));
+  const { branches } = useBranch();
+  const orderBranch = order
+    ? branches.find((branch) => branch.id === order.branchId) ?? null
+    : null;
 
   if (isLoading) {
     return (
@@ -90,23 +95,36 @@ export function OrderPage() {
             </div>
 
             <div className="panel">
+              <h2>الفرع المسؤول</h2>
+              <p className="branch-card__name">
+                {orderBranch?.name ?? "الفرع المسؤول عن الطلب"}
+              </p>
+              {orderBranch?.address ? (
+                <p className="branch-card__address">{orderBranch.address}</p>
+              ) : null}
+              <p className="branch-card__meta">
+                التوصيل يتم من هذا الفرع، وأي استفسار عن الطلب يتوجه له.
+              </p>
+            </div>
+
+            <div className="panel">
               <h2>المنتجات</h2>
               <div className="cart-table">
                 {order.items.map((item) => (
                   <div
                     key={item.id}
                     className="cart-table__row"
-                    style={{ gridTemplateColumns: "1fr auto auto" }}
+                    style={{ gridTemplateColumns: "1fr auto" }}
                   >
                     <span className="cart-table__name">
                       {item.productNameSnapshot}
                       <span className="cart-table__meta">
                         {" "}
                         × {item.quantity}
+                        {item.quantity > 1
+                          ? ` · ${formatMoney(item.unitPrice)} ج.م للوحدة`
+                          : ""}
                       </span>
-                    </span>
-                    <span className="small muted">
-                      {formatMoney(item.unitPrice)} ج.م
                     </span>
                     <Price value={item.totalPrice} size="sm" />
                   </div>
