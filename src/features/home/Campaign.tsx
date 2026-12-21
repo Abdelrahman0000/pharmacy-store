@@ -43,8 +43,8 @@ export function Campaign() {
           </div>
           <div className="campaign__figure">
             <img
-              src="/media/3d/rider.webp"
-              alt="عامل توصيل بدراجة بتصميم ثلاثي الأبعاد"
+              src="/media/campaign-delivery.webp"
+              alt="سكوتر توصيل أخضر بصندوق طبي أبيض على خلفية داكنة"
               loading="lazy"
               decoding="async"
             />

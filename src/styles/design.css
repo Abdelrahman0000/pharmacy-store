@@ -283,9 +283,8 @@
 }
 
 .site-header {
-  background: rgba(255, 255, 255, 0.92);
+  background: #ffffff;
   border-block-end: 1px solid var(--border);
-  backdrop-filter: saturate(140%) blur(12px);
 }
 
 .site-header__inner {
@@ -472,44 +471,23 @@
   filter: blur(6px);
 }
 
-.hero__stack {
+.hero__frame {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.6rem, 1.2vw, 1rem);
   inline-size: min(100%, 30rem);
-  padding: clamp(0.6rem, 1.2vw, 1rem);
+  margin: 0;
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: var(--r-xl);
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: var(--elev-3);
-  backdrop-filter: blur(6px);
-}
-
-.hero__stack-item {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--r-lg);
   background: #ffffff;
-  box-shadow: var(--elev-1);
+  box-shadow: var(--elev-3);
 }
 
-.hero__stack-item img {
+.hero__image {
   inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: center;
+  block-size: auto;
   aspect-ratio: 1 / 1;
+  object-fit: cover;
 }
-
-.hero__stack-item--lead {
-  grid-column: span 2;
-}
-
-.hero__stack-item--lead img {
-  aspect-ratio: 4 / 3;
-}
-
 
 .hero__card {
   position: relative;
@@ -1497,7 +1475,7 @@
     min-block-size: 0;
   }
 
-  .hero__stack {
+  .hero__frame {
     inline-size: min(100%, 26rem);
   }
 
