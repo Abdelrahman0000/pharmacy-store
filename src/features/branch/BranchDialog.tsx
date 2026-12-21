@@ -2,9 +2,11 @@ import { useEffect } from 'react';
 import { MapPin, X } from 'lucide-react';
 import { useBranch } from './BranchProvider';
 import { useUi } from '../ui/UiProvider';
+import { usePresence } from '../ui/usePresence';
 
 export function BranchDialog() {
   const { branchPromptOpen, closeBranchPrompt } = useUi();
+  const { mounted, state } = usePresence(branchPromptOpen);
   const { branches, selectBranch, isLoading } = useBranch();
   const deliveryBranches = branches.filter((branch) => branch.deliveryEnabled);
 
@@ -25,12 +27,12 @@ export function BranchDialog() {
     };
   }, [branchPromptOpen, closeBranchPrompt]);
 
-  if (!branchPromptOpen) {
+  if (!mounted) {
     return null;
   }
 
   return (
-    <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="branch-dialog-title">
+    <div className={`dialog dialog--${state}`} role="dialog" aria-modal="true" aria-labelledby="branch-dialog-title">
       <button type="button" className="dialog__scrim" aria-label="إغلاق" onClick={closeBranchPrompt} />
       <div className="dialog__panel">
         <div className="dialog__head">

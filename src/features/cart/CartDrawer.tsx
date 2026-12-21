@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, X } from 'lucide-react';
+import { usePresence } from '../ui/usePresence';
 import { useUi } from '../ui/UiProvider';
 import { useCart } from './useCart';
 import { useBranch } from '../branch/BranchProvider';
@@ -11,6 +12,7 @@ import { ProductMedia } from '../../components/ProductMedia';
 
 export function CartDrawer() {
   const { cartOpen, closeCart } = useUi();
+  const { mounted, state } = usePresence(cartOpen);
   const { view, setQuantity, remove } = useCart();
   const { branches } = useBranch();
   const { isAuthenticated } = useAuth();
@@ -34,12 +36,12 @@ export function CartDrawer() {
     };
   }, [cartOpen, closeCart]);
 
-  if (!cartOpen) {
+  if (!mounted) {
     return null;
   }
 
   return (
-    <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div className={`drawer drawer--${state}`} role="dialog" aria-modal="true" aria-labelledby="cart-title">
       <button type="button" className="drawer__scrim" aria-label="إغلاق السلة" onClick={closeCart} />
       <aside className="drawer__panel">
         <header className="drawer__head">

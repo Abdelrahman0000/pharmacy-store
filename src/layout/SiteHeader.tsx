@@ -4,6 +4,7 @@ import { Bell, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Wordmark } from "../components/Wordmark";
 import { useCart } from "../features/cart/useCart";
 import { useUi } from "../features/ui/UiProvider";
+import { usePresence } from "../features/ui/usePresence";
 import { useAuth } from "../features/auth/AuthProvider";
 import { useUnreadCount } from "../features/notifications/useNotifications";
 
@@ -27,6 +28,7 @@ const LINKS: NavItem[] = [
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuPresence = usePresence(menuOpen);
   const [term, setTerm] = useState("");
   const { view } = useCart();
   const { openCart, openNotifications } = useUi();
@@ -167,9 +169,9 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {menuOpen ? (
+      {menuPresence.mounted ? (
         <div
-          className="mobile-menu"
+          className={`mobile-menu mobile-menu--${menuPresence.state}`}
           id="site-menu"
           role="dialog"
           aria-modal="true"
