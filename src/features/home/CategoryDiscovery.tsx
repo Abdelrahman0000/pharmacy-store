@@ -28,8 +28,8 @@ export function CategoryDiscovery() {
             <h2 id="categories-title">تصفح الأقسام</h2>
           </div>
           <p className="categories__intro">
-            أقسام العناية بالبشرة والجسم والروتين اليومي والمنتجات الصحية، كلها
-            في مكان واحد.
+            كل قسم يجمع شكلًا دوائيًا واحدًا من كتالوج Pharmora، لتوصل إلى ما
+            تحتاجه بخطوة واحدة.
           </p>
           <Link to="/categories" className="link categories__all">
             عرض جميع الأقسام

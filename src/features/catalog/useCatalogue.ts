@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { catalogApi } from '../../lib/endpoints';
-import { resolveForm } from '../../lib/dosage';
-import { toNumber } from '../../lib/format';
-import type { BranchProduct, Product } from '../../types/api';
+import { useCallback, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { catalogApi } from "../../lib/endpoints";
+import { resolveForm } from "../../lib/dosage";
+import { toNumber } from "../../lib/format";
+import type { BranchProduct, Product } from "../../types/api";
 
 export type Offer = {
   branchProductId: number;
@@ -51,20 +51,20 @@ function buildEntry(product: Product, offers: Offer[]): CatalogueEntry {
   };
 }
 
-export function useCatalogue(): Catalogue {
+export function useCatalogue(): Catalogue & { refetch: () => void } {
   const productsQuery = useQuery({
-    queryKey: ['products'],
+    queryKey: ["products"],
     queryFn: catalogApi.products,
     staleTime: 60_000,
   });
 
   const branchProductsQuery = useQuery({
-    queryKey: ['branch-products'],
+    queryKey: ["branch-products"],
     queryFn: catalogApi.branchProducts,
     staleTime: 60_000,
   });
 
-  return useMemo<Catalogue>(() => {
+  const catalogue = useMemo<Catalogue>(() => {
     const products = productsQuery.data ?? [];
     const branchProducts: BranchProduct[] = branchProductsQuery.data ?? [];
 
@@ -80,7 +80,9 @@ export function useCatalogue(): Catalogue {
       offersByProduct.set(row.productId, list);
     }
 
-    const entries = products.map((product) => buildEntry(product, offersByProduct.get(product.id) ?? []));
+    const entries = products.map((product) =>
+      buildEntry(product, offersByProduct.get(product.id) ?? []),
+    );
     const byId = new Map(entries.map((entry) => [entry.product.id, entry]));
 
     const categoryMap = new Map<string, CategorySummary>();
@@ -98,23 +100,48 @@ export function useCatalogue(): Catalogue {
       }
     }
 
-    const manufacturers = Array.from(new Set(products.map((product) => product.manufacturer))).sort((a, b) =>
-      a.localeCompare(b, 'ar'),
-    );
+    const manufacturers = Array.from(
+      new Set(products.map((product) => product.manufacturer)),
+    ).sort((a, b) => a.localeCompare(b, "ar"));
 
     return {
       entries,
       byId,
-      categories: Array.from(categoryMap.values()).sort((a, b) => b.count - a.count),
+      categories: Array.from(categoryMap.values()).sort(
+        (a, b) => b.count - a.count,
+      ),
       manufacturers,
       isLoading: productsQuery.isLoading || branchProductsQuery.isLoading,
       isError: productsQuery.isError || branchProductsQuery.isError,
-      isEmpty: !productsQuery.isLoading && entries.length === 0,
+      isEmpty:
+        !productsQuery.isLoading &&
+        !productsQuery.isError &&
+        entries.length === 0,
     };
-  }, [productsQuery.data, productsQuery.isLoading, productsQuery.isError, branchProductsQuery.data, branchProductsQuery.isLoading, branchProductsQuery.isError]);
+  }, [
+    productsQuery.data,
+    productsQuery.isLoading,
+    productsQuery.isError,
+    branchProductsQuery.data,
+    branchProductsQuery.isLoading,
+    branchProductsQuery.isError,
+  ]);
+
+  const refetchProducts = productsQuery.refetch;
+  const refetchBranchProducts = branchProductsQuery.refetch;
+
+  const refetch = useCallback(() => {
+    void refetchProducts();
+    void refetchBranchProducts();
+  }, [refetchProducts, refetchBranchProducts]);
+
+  return { ...catalogue, refetch };
 }
 
-export function priceForBranch(entry: CatalogueEntry, branchId: number | null): number | null {
+export function priceForBranch(
+  entry: CatalogueEntry,
+  branchId: number | null,
+): number | null {
   if (branchId === null) {
     return null;
   }
@@ -122,6 +149,9 @@ export function priceForBranch(entry: CatalogueEntry, branchId: number | null): 
   return offer ? offer.price : null;
 }
 
-export function availableAt(entry: CatalogueEntry, branchId: number | null): boolean {
+export function availableAt(
+  entry: CatalogueEntry,
+  branchId: number | null,
+): boolean {
   return priceForBranch(entry, branchId) !== null;
 }
