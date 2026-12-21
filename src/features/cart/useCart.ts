@@ -24,6 +24,7 @@ export type CartView = {
   count: number;
   subtotal: number;
   hasUnpriced: boolean;
+  pricesUnavailable: boolean;
   isLoading: boolean;
 };
 
@@ -59,6 +60,7 @@ export function useCart() {
         count: 0,
         subtotal: 0,
         hasUnpriced: false,
+        pricesUnavailable: false,
         isLoading: false,
       };
     }
@@ -90,6 +92,7 @@ export function useCart() {
       count: lines.reduce((total, line) => total + line.quantity, 0),
       subtotal,
       hasUnpriced: lines.some((line) => line.unitPrice === null),
+      pricesUnavailable: catalogue.isError,
       isLoading: cartQuery.isLoading,
     };
   }, [isAuthenticated, serverCart, cartQuery.isLoading, catalogue]);
