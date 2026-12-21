@@ -6,7 +6,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { useAuth } from "../auth/AuthProvider";
 
 export function OrdersPage() {
-  const { orders, source, isLoading, isError, refetch } = useMyOrders();
+  const { orders, isLoading, isError, refetch } = useMyOrders();
   const { isAuthenticated } = useAuth();
 
   return (
@@ -92,13 +92,6 @@ export function OrdersPage() {
             ))}
           </div>
         )}
-
-        {source === "local" && orders.length > 0 ? (
-          <p className="summary__note">
-            بتشوف الطلبات المحفوظة على الجهاز ده. باقي طلباتك هتظهر أول ما
-            الاتصال يرجع.
-          </p>
-        ) : null}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { customerOrdersApi } from "../../lib/endpoints";
 import { useAuth } from "../auth/AuthProvider";
-import { archivedOrder, archivedOrders } from "./orderArchive";
+import { archivedOrder } from "./orderArchive";
 import type { CustomerOrderDetail, Order } from "../../types/api";
 
 export type MyOrderCard = {
@@ -48,17 +48,7 @@ export function useMyOrders() {
     staleTime: 30_000,
   });
 
-  const localOrders: MyOrderCard[] = archivedOrders().map((order) => ({
-    id: order.id,
-    orderNumber: order.orderNumber,
-    status: order.status,
-    totalAmount: order.totalAmount,
-    placedAt: order.placedAt,
-    itemsCount: order.items.length,
-    zoneLabel: zoneLabelOf(order.addressSnapshot),
-  }));
-
-  const serverOrders: MyOrderCard[] = (query.data?.data ?? []).map((order) => ({
+  const orders: MyOrderCard[] = (query.data?.data ?? []).map((order) => ({
     id: order.id,
     orderNumber: order.orderNumber,
     status: order.status,
@@ -68,21 +58,10 @@ export function useMyOrders() {
     zoneLabel: zoneLabelOf(order.addressSnapshot),
   }));
 
-  const fromServer = query.isSuccess;
-  const merged = fromServer
-    ? [
-        ...serverOrders,
-        ...localOrders.filter(
-          (local) => !serverOrders.some((server) => server.id === local.id),
-        ),
-      ]
-    : localOrders;
-
   return {
-    orders: merged,
-    source: (fromServer ? "server" : "local") as MyOrderSource,
+    orders: query.isSuccess ? orders : [],
     isLoading: query.isLoading,
-    isError: query.isError && localOrders.length === 0,
+    isError: query.isError,
     refetch: query.refetch,
   };
 }
@@ -97,7 +76,7 @@ export function useMyOrder(id: number) {
     staleTime: 30_000,
   });
 
-  if (query.isSuccess && query.data) {
+  if (query.data) {
     return {
       order: toOrder(query.data),
       source: "server" as MyOrderSource,
@@ -105,9 +84,17 @@ export function useMyOrder(id: number) {
     };
   }
 
+  if (query.isLoading) {
+    return {
+      order: null,
+      source: "server" as MyOrderSource,
+      isLoading: true,
+    };
+  }
+
   return {
     order: archivedOrder(id),
     source: "local" as MyOrderSource,
-    isLoading: query.isLoading,
+    isLoading: false,
   };
 }
