@@ -3330,3 +3330,11 @@
 [data-theme='dark'] .category-tile:nth-child(n) .category-tile__media {
   background: var(--surface);
 }
+
+.catalog__filters-panel::-webkit-scrollbar-button:single-button,
+.filter-panel::-webkit-scrollbar-button:single-button {
+  display: none;
+  inline-size: 0;
+  block-size: 0;
+  background: transparent;
+}
