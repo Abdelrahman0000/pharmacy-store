@@ -207,7 +207,7 @@ const server = createServer(async (req, res) => {
   }
 
   if (method === 'GET' && path === '/products') {
-    send(res, 200, products);
+    send(res, 200, products.map((product) => ({ ...product, categories: product.categories ?? [] })));
     return;
   }
 
@@ -322,7 +322,8 @@ const server = createServer(async (req, res) => {
   if (method === 'GET' && path.startsWith('/products/')) {
     const id = Number(path.split('/')[2]);
     const product = products.find((item) => item.id === id);
-    send(res, product ? 200 : 404, product ?? { message: `Product with ID ${id} not found`, statusCode: 404 });
+    const payload = product ? { ...product, categories: product.categories ?? [] } : null;
+    send(res, payload ? 200 : 404, payload ?? { message: `Product with ID ${id} not found`, statusCode: 404 });
     return;
   }
 
