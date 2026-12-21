@@ -3148,6 +3148,17 @@
   background: transparent;
 }
 
+.catalog__filters-panel::-webkit-scrollbar-button,
+.filter-panel::-webkit-scrollbar-button {
+  display: none;
+  block-size: 0;
+}
+
+.catalog__filters-panel::-webkit-scrollbar-track-piece,
+.filter-panel::-webkit-scrollbar-track-piece {
+  background: transparent;
+}
+
 .catalog__filters-panel::-webkit-scrollbar-thumb,
 .filter-panel::-webkit-scrollbar-thumb {
   border-radius: var(--r-pill);
