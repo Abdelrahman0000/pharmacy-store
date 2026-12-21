@@ -30,6 +30,7 @@ export function CatalogPage() {
   const [sort, setSort] = useState<SortKey>("newest");
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(term.trim()), 300);
@@ -271,8 +272,15 @@ export function CatalogPage() {
             <button
               type="button"
               className="btn btn--ghost btn--sm catalog__filters-toggle"
-              onClick={() => setFiltersOpen(true)}
-              aria-expanded={filtersOpen}
+              onClick={() => {
+                if (window.matchMedia("(max-width: 1000px)").matches) {
+                  setFiltersOpen(true);
+                  return;
+                }
+                setPanelOpen((open) => !open);
+              }}
+              aria-expanded={filtersOpen || panelOpen}
+              aria-controls="catalog-filters"
             >
               <SlidersHorizontal size={15} strokeWidth={1.8} />
               التصفية
@@ -321,8 +329,9 @@ export function CatalogPage() {
           </div>
         ) : null}
 
-        <div className="catalog">
+        <div className={`catalog${panelOpen ? "" : " catalog--panel-closed"}`}>
           <div
+            id="catalog-filters"
             className={`catalog__filters${filtersOpen ? " catalog__filters--open" : ""}`}
           >
             <button

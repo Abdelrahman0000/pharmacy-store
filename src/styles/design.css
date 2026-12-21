@@ -2104,3 +2104,36 @@
     animation: none;
   }
 }
+
+@media (min-width: 1001px) {
+  .catalog__filters-toggle {
+    display: inline-flex;
+  }
+
+  .catalog__filters-panel {
+    position: sticky;
+    inset-block-start: 5.5rem;
+    max-block-size: calc(100vh - 7rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline-end: 0.3rem;
+    scrollbar-width: thin;
+  }
+
+  .catalog__filters-panel::-webkit-scrollbar {
+    inline-size: 6px;
+  }
+
+  .catalog__filters-panel::-webkit-scrollbar-thumb {
+    border-radius: var(--r-pill);
+    background: var(--line-2, #d7e2ec);
+  }
+
+  .catalog--panel-closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog--panel-closed .catalog__filters {
+    display: none;
+  }
+}
