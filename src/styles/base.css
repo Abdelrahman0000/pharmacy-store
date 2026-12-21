@@ -652,36 +652,36 @@ ol {
 
   --brand-600: #1fbd93;
   --brand-700: #4ad6b0;
-  --brand-800: #86e8cb;
+  --brand-800: #7fe3c9;
 
-  --ink-300: #6d7f97;
-  --ink-400: #93a5bd;
-  --ink-500: #a8b8cd;
-  --ink-600: #bdccdf;
-  --ink-700: #d2e0f0;
-  --ink-800: #e6eef9;
-  --ink-900: #f4f8fd;
+  --ink-300: #6b737f;
+  --ink-400: #8f97a3;
+  --ink-500: #a6adb8;
+  --ink-600: #bcc2cb;
+  --ink-700: #d4d9e0;
+  --ink-800: #e6e9ee;
+  --ink-900: #f2f4f7;
 
-  --navy: #dbe6f5;
-  --green: #3ad3a6;
+  --navy: #dfe4ea;
+  --green: #4ad6b0;
   --emerald: #4ad6b0;
-  --mint: #10322b;
-  --hero-bg: #0d1728;
-  --white: #0b1220;
-  --card: #141f33;
-  --surface: #101a2b;
-  --border: #26374f;
-  --text: #d8e3f1;
-  --muted: #9fb0c7;
+  --mint: #1b2a26;
+  --hero-bg: #171a1e;
+  --white: #131518;
+  --card: #1e2226;
+  --surface: #191c20;
+  --border: #2b3036;
+  --text: #d5dae1;
+  --muted: #9aa2ad;
 
-  --cat-medicines: #2a2416;
-  --cat-personal: #221f39;
-  --cat-beauty: #33202a;
-  --cat-vitamins: #1f2a1a;
-  --cat-baby: #2e2318;
-  --cat-devices: #16263a;
+  --cat-medicines: #23201a;
+  --cat-personal: #212028;
+  --cat-beauty: #262029;
+  --cat-vitamins: #1e231c;
+  --cat-baby: #26211b;
+  --cat-devices: #1b2129;
 
-  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.32);
-  --elev-2: 0 2px 6px rgba(0, 0, 0, 0.42), 0 16px 38px rgba(0, 0, 0, 0.36);
-  --elev-3: 0 8px 20px rgba(0, 0, 0, 0.46), 0 30px 70px rgba(0, 0, 0, 0.42);
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --elev-2: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --elev-3: 0 2px 6px rgba(0, 0, 0, 0.36);
 }
