@@ -202,7 +202,8 @@ export function CheckoutPage() {
                   <button
                     key={address.id}
                     type="button"
-                    className={`address-option${address.id === addressId ? " address-option--selected" : ""}`}
+                    className={`address-option${address.id === activeAddressId ? " address-option--selected" : ""}`}
+                    aria-pressed={address.id === activeAddressId}
                     onClick={() => setAddressId(address.id)}
                   >
                     <span className="address-option__label">
@@ -227,6 +228,12 @@ export function CheckoutPage() {
                   </button>
                 ))}
               </div>
+
+              {addressId === null && defaultAddressId !== null ? (
+                <p className="field__hint">
+                  تم اختيار العنوان الأساسي تلقائيًا. اضغط على أي عنوان لتغييره.
+                </p>
+              ) : null}
             </section>
 
             <section className="checkout__section">
@@ -252,7 +259,8 @@ export function CheckoutPage() {
                   <button
                     key={item.service}
                     type="button"
-                    className={`service-option${item.service === service ? " service-option--selected" : ""}`}
+                    className={`service-option${item.service === activeService ? " service-option--selected" : ""}`}
+                    aria-pressed={item.service === activeService}
                     onClick={() => setService(item.service)}
                   >
                     <span className="service-option__title">

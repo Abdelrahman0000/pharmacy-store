@@ -73,13 +73,38 @@ export function Hero() {
 
         <div className="hero__visual">
           <div className="hero__glow" aria-hidden="true" />
-          <img
-            className="hero__image"
-            src="/media/3d/hero.webp"
-            alt="منتجات عناية بالبشرة: كريم وسيروم ومنشفة ونباتات"
-            width={1200}
-            height={1200}
-          />
+          <div className="hero__stack">
+            <figure className="hero__stack-item hero__stack-item--lead">
+              <img
+                src="/media/cat-capsule.webp"
+                alt="عبوة كبسولات دوائية على خلفية فاتحة"
+                width={900}
+                height={700}
+                loading="eager"
+                decoding="async"
+              />
+            </figure>
+            <figure className="hero__stack-item">
+              <img
+                src="/media/cat-cream.webp"
+                alt="كريم عناية يومية من كتالوج الصيدلية"
+                width={900}
+                height={700}
+                loading="eager"
+                decoding="async"
+              />
+            </figure>
+            <figure className="hero__stack-item">
+              <img
+                src="/media/cat-tablet.webp"
+                alt="شريط أقراص دوائية من كتالوج الصيدلية"
+                width={900}
+                height={700}
+                loading="eager"
+                decoding="async"
+              />
+            </figure>
+          </div>
           <div className="hero__card">
             <span className="hero__card-label">توصيل حسب منطقتك</span>
             <strong>الرسوم والمدة واضحة قبل تأكيد الطلب</strong>
