@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { AuthProvider, useAuth } from './AuthProvider';
 import { ApiError, TOKEN_KEY } from '../../lib/http';
-import { accountApi } from '../../lib/endpoints';
+import { accountApi, authApi, cartApi } from '../../lib/endpoints';
+import { storePendingCartItem } from '../cart/pendingCart';
 
 vi.mock('../../lib/endpoints', () => ({
   accountApi: { me: vi.fn() },
@@ -13,6 +14,8 @@ vi.mock('../../lib/endpoints', () => ({
 }));
 
 const me = vi.mocked(accountApi.me);
+const loginRequest = vi.mocked(authApi.login);
+const addItem = vi.mocked(cartApi.addItem);
 
 function Probe() {
   const { isAuthenticated, isLoading, user } = useAuth();
@@ -104,5 +107,93 @@ describe('AuthProvider session handling', () => {
     await waitFor(() => {
       expect(screen.getByTestId('state').textContent).toBe('true|false|user');
     });
+  });
+});
+
+function LoginProbe() {
+  const { login } = useAuth();
+
+  return (
+    <button type="button" onClick={() => void login('customer@example.com', 'Password123!')}>
+      sign-in
+    </button>
+  );
+}
+
+function renderLogin() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  render(
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <LoginProbe />
+      </AuthProvider>
+    </QueryClientProvider>,
+  );
+}
+
+describe('AuthProvider pending cart recovery', () => {
+  it('adds the pending item after login and clears it', async () => {
+    loginRequest.mockResolvedValue({
+      accessToken: 'fresh-token',
+      user: {
+        id: 1,
+        name: 'Customer',
+        email: 'customer@example.com',
+        phone: '+201000000000',
+        isActive: true,
+        isPhoneVerified: true,
+      },
+    } as never);
+    addItem.mockResolvedValue({} as never);
+    localStorage.setItem('pharmora.branch', '4');
+    storePendingCartItem({ productId: 9, quantity: 2 });
+    me.mockResolvedValue({
+      id: 1,
+      name: 'Customer',
+      email: 'customer@example.com',
+      phone: '+201000000000',
+      isActive: true,
+      isPhoneVerified: true,
+    } as never);
+
+    renderLogin();
+    screen.getByRole('button', { name: 'sign-in' }).click();
+
+    await waitFor(() => expect(addItem).toHaveBeenCalledWith(4, 9, 2));
+    expect(sessionStorage.getItem('pharmora.pending-cart-item')).toBeNull();
+  });
+
+  it('keeps the pending item when the add fails', async () => {
+    loginRequest.mockResolvedValue({
+      accessToken: 'fresh-token',
+      user: {
+        id: 1,
+        name: 'Customer',
+        email: 'customer@example.com',
+        phone: '+201000000000',
+        isActive: true,
+        isPhoneVerified: true,
+      },
+    } as never);
+    addItem.mockRejectedValue(new ApiError('network error', 0));
+    localStorage.setItem('pharmora.branch', '4');
+    storePendingCartItem({ productId: 9, quantity: 2 });
+    me.mockResolvedValue({
+      id: 1,
+      name: 'Customer',
+      email: 'customer@example.com',
+      phone: '+201000000000',
+      isActive: true,
+      isPhoneVerified: true,
+    } as never);
+
+    renderLogin();
+    screen.getByRole('button', { name: 'sign-in' }).click();
+
+    await waitFor(() => expect(addItem).toHaveBeenCalled());
+    expect(sessionStorage.getItem('pharmora.pending-cart-item')).not.toBeNull();
   });
 });
