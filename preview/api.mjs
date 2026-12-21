@@ -218,6 +218,8 @@ const server = createServer(async (req, res) => {
     const prescription = url.searchParams.get('prescription');
     const availability = url.searchParams.get('availability') ?? 'anywhere';
     const branchId = Number(url.searchParams.get('branchId') ?? 0) || null;
+    const minPrice = Number(url.searchParams.get('minPrice') ?? '') || null;
+    const maxPrice = Number(url.searchParams.get('maxPrice') ?? '') || null;
     const sort = url.searchParams.get('sort') ?? 'newest';
     const page = Math.max(1, Number(url.searchParams.get('page') ?? 1) || 1);
     const limit = Math.min(60, Math.max(1, Number(url.searchParams.get('limit') ?? 24) || 24));
@@ -257,6 +259,15 @@ const server = createServer(async (req, res) => {
     }
     if (manufacturer) {
       list = list.filter((item) => item.manufacturer === manufacturer);
+    }
+    if (minPrice !== null || maxPrice !== null) {
+      list = list.filter((item) => {
+        const price = Number(item.effectivePrice ?? item.minPrice);
+        if (!Number.isFinite(price)) {
+          return false;
+        }
+        return (minPrice === null || price >= minPrice) && (maxPrice === null || price <= maxPrice);
+      });
     }
     if (prescription === 'true') {
       list = list.filter((item) => item.requiresPrescription);

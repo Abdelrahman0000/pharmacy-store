@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { buildEntry, type CatalogueEntry, type CategorySummary } from "./useCatalogue";
 import { useProductFilter } from "./useProductFilter";
-import { CatalogFilters } from "./CatalogFilters";
+import { FilterPanel } from "./FilterPanel";
+import { usePresence } from "../ui/usePresence";
 import { ProductGrid } from "../../components/ProductGrid";
 import { EmptyState } from "../../components/EmptyState";
 import { useBranch } from "../branch/BranchProvider";
@@ -13,6 +14,13 @@ import { categoryArt } from "../../lib/categories";
 import { toNumber } from "../../lib/format";
 import type { SortKey } from "./catalogTypes";
 import type { ProductFilterParams } from "../../types/api";
+
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: "newest", label: "الأحدث" },
+  { key: "price-asc", label: "الأرخص" },
+  { key: "price-desc", label: "الأغلى" },
+  { key: "name", label: "أبجديًا" },
+];
 
 const PAGE_SIZE = 12;
 const MAX_LIMIT = 60;
@@ -30,7 +38,9 @@ export function CatalogPage() {
   const [sort, setSort] = useState<SortKey>("newest");
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const sheet = usePresence(filtersOpen, 260);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [priceRange, setPriceRange] = useState<{ min: number; max: number } | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(term.trim()), 300);
@@ -46,11 +56,13 @@ export function CatalogPage() {
       prescription: prescriptionOnly ? "true" : undefined,
       availability: branchOnly && branchId !== null ? "inBranch" : undefined,
       branchId: branchId ?? undefined,
+      minPrice: priceRange?.min,
+      maxPrice: priceRange?.max,
       sort,
       limit: Math.min(limit, MAX_LIMIT),
       page: 1,
     }),
-    [query, selectedCategories, maker, prescriptionOnly, branchOnly, branchId, sort, limit],
+    [query, selectedCategories, maker, prescriptionOnly, branchOnly, branchId, priceRange, sort, limit],
   );
 
   const filter = useProductFilter(params);
@@ -85,18 +97,29 @@ export function CatalogPage() {
 
   const manufacturers = data?.facets.manufacturers ?? [];
   const total = data?.meta.total ?? 0;
+  const priceBounds = useMemo(() => {
+    const min = data?.facets.price.min;
+    const max = data?.facets.price.max;
+    if (min === null || max === null || min === undefined || max === undefined) {
+      return null;
+    }
+    return { min: Math.floor(min), max: Math.ceil(max) };
+  }, [data]);
+  const priceValue = priceRange ?? priceBounds;
   const hasFilters =
     query.length > 0 ||
     selectedCategories.length > 0 ||
     maker !== null ||
     prescriptionOnly ||
-    branchOnly;
+    branchOnly ||
+    priceRange !== null;
 
   const activeCount =
     selectedCategories.length +
     (maker !== null ? 1 : 0) +
     (prescriptionOnly ? 1 : 0) +
-    (branchOnly ? 1 : 0);
+    (branchOnly ? 1 : 0) +
+    (priceRange !== null ? 1 : 0);
 
   const toggleCategory = (key: string) => {
     setLimit(PAGE_SIZE);
@@ -132,6 +155,7 @@ export function CatalogPage() {
     setMaker(null);
     setPrescriptionOnly(false);
     setBranchOnly(false);
+    setPriceRange(null);
     setSort("newest");
     setLimit(PAGE_SIZE);
   };
@@ -168,8 +192,19 @@ export function CatalogPage() {
       });
     }
 
+    if (priceRange !== null) {
+      chips.push({
+        key: "price",
+        label: `السعر: ${Math.round(priceRange.min)} - ${Math.round(priceRange.max)} ج.م`,
+        remove: () => {
+          setLimit(PAGE_SIZE);
+          setPriceRange(null);
+        },
+      });
+    }
+
     return chips;
-  }, [selectedCategories, categories, maker, prescriptionOnly, branchOnly]);
+  }, [selectedCategories, categories, maker, prescriptionOnly, branchOnly, priceRange]);
 
   useEffect(() => {
     if (!filtersOpen) {
@@ -289,19 +324,19 @@ export function CatalogPage() {
               ) : null}
             </button>
 
-            <label className="catalog__sort">
-              ترتيب
-              <select
-                className="select"
-                value={sort}
-                onChange={(event) => changeSort(event.target.value as SortKey)}
-              >
-                <option value="newest">الأحدث</option>
-                <option value="price-asc">السعر: من الأقل</option>
-                <option value="price-desc">السعر: من الأعلى</option>
-                <option value="name">الاسم أبجديًا</option>
-              </select>
-            </label>
+            <div className="sort-switch" role="group" aria-label="ترتيب النتائج">
+              {SORT_OPTIONS.map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  className={`sort-switch__btn${sort === option.key ? " is-active" : ""}`}
+                  aria-pressed={sort === option.key}
+                  onClick={() => changeSort(option.key)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -332,7 +367,7 @@ export function CatalogPage() {
         <div className={`catalog${panelOpen ? "" : " catalog--panel-closed"}`}>
           <div
             id="catalog-filters"
-            className={`catalog__filters${filtersOpen ? " catalog__filters--open" : ""}`}
+            className={`catalog__filters${sheet.mounted ? " is-mounted" : ""}${sheet.state === "open" ? " is-open" : ""}`}
           >
             <button
               type="button"
@@ -352,27 +387,29 @@ export function CatalogPage() {
                   <X size={17} strokeWidth={1.8} />
                 </button>
               </div>
-              <CatalogFilters
+              <FilterPanel
                 categories={categories}
                 manufacturers={manufacturers}
+                priceBounds={priceBounds}
+                priceValue={priceValue}
                 selectedCategories={selectedCategories}
                 selectedMaker={maker}
                 prescriptionOnly={prescriptionOnly}
                 inBranchOnly={branchOnly}
+                hasBranch={branchId !== null}
+                activeCount={activeCount}
+                resultCount={total}
                 onToggleCategory={toggleCategory}
                 onMakerChange={changeMaker}
                 onPrescriptionChange={changePrescription}
                 onBranchOnlyChange={changeBranchOnly}
+                onPriceChange={(next) => {
+                  setLimit(PAGE_SIZE);
+                  setPriceRange(next);
+                }}
                 onReset={reset}
-                hasBranch={branchId !== null}
+                onApply={() => setFiltersOpen(false)}
               />
-              <button
-                type="button"
-                className="btn btn--block catalog__filters-apply"
-                onClick={() => setFiltersOpen(false)}
-              >
-                عرض النتائج
-              </button>
             </div>
           </div>
 
@@ -445,6 +482,20 @@ export function CatalogPage() {
               </p>
             ) : null}
           </div>
+        </div>
+
+        <div className="catalog-mobile-bar">
+          <button
+            type="button"
+            className="catalog-mobile-bar__btn"
+            onClick={() => setFiltersOpen(true)}
+            aria-controls="catalog-filters"
+            aria-expanded={filtersOpen}
+          >
+            <SlidersHorizontal size={17} strokeWidth={1.8} />
+            التصفية
+            {activeCount > 0 ? <span className="catalog__badge">{activeCount}</span> : null}
+          </button>
         </div>
       </div>
     </div>
