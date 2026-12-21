@@ -92,6 +92,7 @@ main {
   inline-size: 2.6rem;
   block-size: 2.6rem;
   flex: none;
+  color: var(--solid-dark);
 }
 
 .wordmark__text {
