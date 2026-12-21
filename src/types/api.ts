@@ -228,3 +228,57 @@ export type NotificationFeed = {
     unreadCount: number;
   };
 };
+
+export type CustomerOrderSummary = {
+  id: number;
+  orderNumber: string;
+  status: OrderStatus;
+  service: DeliveryService;
+  paymentStatus: "PENDING" | "COLLECTED";
+  subtotal: string;
+  deliveryFee: string;
+  totalAmount: string;
+  recipientName: string;
+  recipientPhone: string;
+  addressSnapshot: AddressSnapshot;
+  estimatedMinMinutes: number | null;
+  estimatedMaxMinutes: number | null;
+  customerNotes: string | null;
+  placedAt: string;
+  prepareByAt: string;
+  branch: { id: number; name: string };
+  _count: { items: number };
+};
+
+export type CustomerOrderPage = {
+  data: CustomerOrderSummary[];
+  meta: { total: number; page: number; limit: number; totalPages: number };
+};
+
+export type CustomerOrderDetail = CustomerOrderSummary & {
+  userId: number;
+  discountAmount: string;
+  paymentMethod: "CASH_ON_DELIVERY";
+  scheduledStartAt: string | null;
+  scheduledEndAt: string | null;
+  prepareFromAt: string;
+  items: OrderItem[];
+  events: {
+    id: number;
+    type: string;
+    createdAt: string;
+    reason: string | null;
+  }[];
+  delivery: {
+    id: number;
+    status: string;
+    pickedUpAt: string | null;
+    completedAt: string | null;
+    confirmedAt: string | null;
+    cashCollectedAmount: string | null;
+    cashCollectedAt: string | null;
+    failureReason: string | null;
+    failedAt: string | null;
+    returnedAt: string | null;
+  } | null;
+};

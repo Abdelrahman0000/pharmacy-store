@@ -1,6 +1,6 @@
-import type { Order } from '../../types/api';
+import type { Order } from "../../types/api";
 
-const KEY = 'pharmora.orders';
+const KEY = "pharmora.orders";
 
 type ArchivedOrder = Order & { archivedAt: string };
 
@@ -19,7 +19,10 @@ function read(): ArchivedOrder[] {
 
 export function archiveOrder(order: Order): void {
   const current = read().filter((item) => item.id !== order.id);
-  const next: ArchivedOrder[] = [{ ...order, archivedAt: new Date().toISOString() }, ...current].slice(0, 50);
+  const next: ArchivedOrder[] = [
+    { ...order, archivedAt: new Date().toISOString() },
+    ...current,
+  ].slice(0, 50);
   localStorage.setItem(KEY, JSON.stringify(next));
 }
 

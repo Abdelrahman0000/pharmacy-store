@@ -8,6 +8,8 @@ import type {
   CheckoutPayload,
   CreateAddressPayload,
   DeliveryZone,
+  CustomerOrderDetail,
+  CustomerOrderPage,
   LoginResponse,
   NotificationFeed,
   Order,
@@ -92,6 +94,15 @@ export const cartApi = {
   removeItem: (itemId: number) =>
     api.delete(`/cart/items/${itemId}`).then((r) => r.data),
   clear: () => api.delete("/cart").then((r) => r.data),
+};
+
+export const customerOrdersApi = {
+  list: (page = 1, limit = 20) =>
+    api
+      .get<CustomerOrderPage>("/orders/mine", { params: { page, limit } })
+      .then((r) => r.data),
+  get: (id: number) =>
+    api.get<CustomerOrderDetail>(`/orders/mine/${id}`).then((r) => r.data),
 };
 
 export const notificationsApi = {
