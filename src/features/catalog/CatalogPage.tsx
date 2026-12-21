@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useCatalogue } from "./useCatalogue";
@@ -64,6 +64,67 @@ export function CatalogPage() {
   }, [results, term]);
 
   const shown = searched.slice(0, visible);
+
+  const activeChips = useMemo(() => {
+    const chips: { key: string; label: string; remove: () => void }[] = [];
+    for (const key of state.forms) {
+      const category = categories.find((item) => item.key === key);
+      chips.push({
+        key: `form-${key}`,
+        label: category?.label ?? key,
+        remove: () => toggle("forms", key),
+      });
+    }
+    for (const maker of state.makers) {
+      chips.push({
+        key: `maker-${maker}`,
+        label: maker,
+        remove: () => toggle("makers", maker),
+      });
+    }
+    if (state.prescriptionOnly) {
+      chips.push({
+        key: "rx",
+        label: "بوصفة طبية فقط",
+        remove: () => setPrescriptionOnly(false),
+      });
+    }
+    if (state.branchOnly) {
+      chips.push({
+        key: "branch",
+        label: "متوفر في فرعي",
+        remove: () => setBranchOnly(false),
+      });
+    }
+    return chips;
+  }, [
+    state.forms,
+    state.makers,
+    state.prescriptionOnly,
+    state.branchOnly,
+    categories,
+    toggle,
+    setPrescriptionOnly,
+    setBranchOnly,
+  ]);
+
+  useEffect(() => {
+    if (!filtersOpen) {
+      return;
+    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setFiltersOpen(false);
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [filtersOpen]);
 
   return (
     <div className="page">
@@ -167,6 +228,30 @@ export function CatalogPage() {
             </label>
           </div>
         </div>
+
+        {activeCount > 0 ? (
+          <div className="chips catalog__chips">
+            {activeChips.map((chip) => (
+              <span key={chip.key} className="chip">
+                {chip.label}
+                <button
+                  type="button"
+                  onClick={chip.remove}
+                  aria-label={`إزالة ${chip.label}`}
+                >
+                  <X size={12} strokeWidth={2.2} />
+                </button>
+              </span>
+            ))}
+            <button
+              type="button"
+              className="link catalog__chips-reset"
+              onClick={reset}
+            >
+              مسح الكل
+            </button>
+          </div>
+        ) : null}
 
         <div className="catalog">
           <div

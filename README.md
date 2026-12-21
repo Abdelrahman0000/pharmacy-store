@@ -72,13 +72,28 @@ preview/          local preview API and demo data (development only)
 
 ## Design
 
-Tokens live in `src/styles/base.css`: deep forest teal, warm ivory, muted sage
-and mint on paper; Alexandria for Arabic display type, IBM Plex Sans Arabic for
-body, Instrument Serif for Latin labels and numerals. Layout is RTL through
-logical properties, not `text-align`.
+The design system is two layers:
 
-Product photography is a single placeholder until images are uploaded; the
-swap point is `src/lib/dosage.ts` (`PLACEHOLDER_IMAGE`).
+- `src/styles/base.css` holds the tokens: a brand ramp (`--brand-50` … `--brand-800`),
+  an ink ramp (`--ink-300` … `--ink-900`), spacing (`--space-1` … `--space-8`),
+  radii (`--r-xs` … `--r-xl`, `--r-pill`), three elevation steps (`--elev-1` …
+  `--elev-3`), motion (`--dur-1` … `--dur-3`, `--ease`, `--ease-out`) and a focus
+  ring. Older names (`--navy`, `--green`, `--shadow`, `--r`) stay mapped to the
+  new ramp so every component keeps one source of truth.
+- `src/styles/design.css` is the component layer built on those tokens: buttons,
+  tags, fields, panels, the home sections, the catalogue with its sticky sidebar
+  and mobile filter drawer, product detail, cart, checkout, account, orders and
+  the footer.
+
+Arabic display type is Cairo, body text is Cairo at a lighter weight. Layout is
+RTL through logical properties, not `text-align`, so the same rules work in both
+directions. Every transition and keyframe is disabled under
+`prefers-reduced-motion: reduce`.
+
+The home hero uses three existing catalogue illustrations (capsule, cream,
+tablet) composed into a card stack. No product photograph is generated or
+invented; product art stays the single placeholder in `src/lib/dosage.ts`
+(`PLACEHOLDER_IMAGE`).
 
 ## Notes
 

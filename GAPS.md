@@ -102,6 +102,8 @@ For a deployed storefront, one of these is required:
 | Addresses require latitude/longitude and a delivery zone | The address form asks for a zone and captures coordinates from the device location (`navigator.geolocation`), with manual entry as fallback. There is no geocoding service to turn an address into coordinates. |
 | Login is blocked until the email is verified, and there is no resend-verification endpoint | Registration ends on a "check your email" screen; the verify screen consumes `?token=` from the link. |
 | Only `CASH_ON_DELIVERY` exists | Checkout states cash on delivery and does not offer cards. |
+| Checkout preselects an address and a service | The address marked `isPrimary` (or the first saved address) and the cheapest available service for that zone are selected on load, and the selected cards are highlighted with `aria-pressed`. The user can change either; nothing is submitted without an explicit «تأكيد الطلب». |
+| Hero visual has no dedicated photograph | The API ships no imagery and the repo holds no pharmacy photograph that is not a skincare still life, so the hero composes three existing catalogue illustrations. Replacing it needs a real image asset, not a code change. |
 | Delivery estimates exist only per branch/zone/service rate | The delivery section shows real fees and windows from `branch-zone-rates`, and never shows an estimate for an address the user has not chosen. |
 
 ## 5. Local preview server
@@ -125,4 +127,8 @@ Run it with `npm run api` (port 4000) and the app with `npm run dev`.
   checkout with address and delivery service, order creation, confirmation.
 - No horizontal overflow at 360, 390 and 1440 on `/`, `/products`,
   `/product/:id`, `/cart`, `/checkout`, `/login`, `/categories`.
+- Design v2 pass: every home section, the catalogue sidebar and drawer, product
+  detail, cart, checkout, account and the footer were rendered at 1440, 390 and
+  360 and inspected as screenshots; no missing images and no horizontal
+  overflow.
 - No console errors on the pages above.

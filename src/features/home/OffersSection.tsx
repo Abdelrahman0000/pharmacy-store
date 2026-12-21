@@ -13,6 +13,7 @@ export function OffersSection() {
       entry,
       gap: (entry.maxPrice ?? 0) - (entry.minPrice ?? 0),
       cheapest: entry.offers.reduce((best, offer) => (offer.price < best.price ? offer : best), entry.offers[0]),
+      dearest: entry.offers.reduce((worst, offer) => (offer.price > worst.price ? offer : worst), entry.offers[0]),
     }))
     .filter((item) => item.gap > 0)
     .sort((a, b) => b.gap - a.gap)
@@ -47,7 +48,7 @@ export function OffersSection() {
               </div>
             ) : null}
 
-            {spreads.map(({ entry, gap, cheapest }) => (
+            {spreads.map(({ entry, gap, cheapest, dearest }) => (
               <Link key={entry.product.id} to={`/product/${entry.product.id}`} className="offer-row">
                 <div className="offer-row__text">
                   <span className="offer-row__name">{entry.product.name}</span>
@@ -58,6 +59,9 @@ export function OffersSection() {
                 <div className="offer-row__price">
                   <Price value={cheapest.price} size="sm" />
                   <span className="offer-row__branch">في {cheapest.branchName}</span>
+                  <span className="offer-row__branch">
+                    أعلى سعر {formatMoney(dearest.price)} ج.م في {dearest.branchName}
+                  </span>
                 </div>
                 <span className="offer-row__gap">فرق {formatMoney(gap)} ج.م</span>
               </Link>
