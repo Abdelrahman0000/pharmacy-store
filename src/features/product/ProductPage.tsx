@@ -76,12 +76,22 @@ export function ProductPage() {
 
   const branchOffer = entry.offers.find((offer) => offer.branchId === branchId) ?? null;
   const related = entries
-    .filter(
-      (item) =>
-        item.product.id !== entry.product.id &&
-        item.categoryKeys.some((key) => entry.categoryKeys.includes(key)),
+    .filter((item) => item.product.id !== entry.product.id)
+    .map((item) => {
+      const sharedCategory = item.categoryKeys.some((key) => entry.categoryKeys.includes(key));
+      const sameForm = item.formKey === entry.formKey;
+      const sameMaker = item.product.manufacturer === entry.product.manufacturer;
+      const score = (sharedCategory ? 8 : 0) + (sameForm ? 4 : 0) + (sameMaker ? 2 : 0);
+
+      return { item, score };
+    })
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        new Date(b.item.product.createdAt).getTime() - new Date(a.item.product.createdAt).getTime(),
     )
-    .slice(0, 4);
+    .slice(0, 5)
+    .map(({ item }) => item);
   const categoryKey = entry.categoryKeys[0] ?? entry.formKey;
   const categoryLabel = entry.categoryKeys.length > 0 ? entry.categoryLabel : entry.formLabel;
 
