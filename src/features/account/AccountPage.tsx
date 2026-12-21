@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
+import { ThemeToggle } from '../theme/ThemeToggle';
 
 export function AccountPage() {
   const { user, logout } = useAuth();
@@ -64,6 +65,13 @@ export function AccountPage() {
               <p className="summary__note">
                 تعديل الاسم أو الهاتف غير متاح من الواجهة بعد؛ تُدار هذه البيانات من إدارة الحساب.
               </p>
+            </section>
+
+            <section className="panel">
+              <div className="panel__head">
+                <h2>المظهر</h2>
+              </div>
+              <ThemeToggle />
             </section>
 
             <section className="panel">

@@ -1,5 +1,5 @@
 .auth-page {
-  background: linear-gradient(180deg, var(--hero-bg) 0%, #ffffff 78%);
+  background: linear-gradient(180deg, var(--hero-bg) 0%, var(--card) 78%);
   padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4rem);
 }
 
@@ -11,7 +11,7 @@
 }
 
 .auth-card {
-  background: #ffffff;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow);
@@ -364,7 +364,7 @@
   gap: 0.3rem;
   padding: 0.3rem 0.6rem;
   border-radius: var(--r-pill);
-  background: #ffffff;
+  background: var(--card);
   color: var(--navy);
   font-size: 0.6875rem;
   font-weight: 700;

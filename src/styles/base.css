@@ -32,6 +32,8 @@
   --text: #33445c;
   --muted: #6b7c93;
   --surface: #f6f9fc;
+  --card: #ffffff;
+  --solid-dark: #102a56;
 
   --cat-medicines: #fff8e8;
   --cat-personal: #f2f0ff;
@@ -382,7 +384,7 @@ ol {
   border: 1px solid var(--border);
   border-radius: var(--r-pill);
   color: var(--navy);
-  background: #ffffff;
+  background: var(--card);
   transition: border-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
   position: relative;
 }
@@ -439,7 +441,7 @@ ol {
   inline-size: 100%;
   min-block-size: 3rem;
   padding: 0.7rem 0.9rem;
-  background: #ffffff;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
   font-size: var(--step-0);
@@ -490,7 +492,7 @@ ol {
   font-size: var(--step-0);
   font-weight: 600;
   color: var(--navy);
-  background: #ffffff;
+  background: var(--card);
   transition: all 0.2s var(--ease);
 }
 
@@ -622,7 +624,7 @@ ol {
   inset-block-start: -100%;
   inset-inline-start: 1rem;
   z-index: 100;
-  background: var(--navy);
+  background: var(--solid-dark);
   color: #ffffff;
   padding: 0.75rem 1.25rem;
   border-radius: var(--r-sm);
@@ -643,4 +645,43 @@ ol {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --brand-600: #1fbd93;
+  --brand-700: #4ad6b0;
+  --brand-800: #86e8cb;
+
+  --ink-300: #6d7f97;
+  --ink-400: #93a5bd;
+  --ink-500: #a8b8cd;
+  --ink-600: #bdccdf;
+  --ink-700: #d2e0f0;
+  --ink-800: #e6eef9;
+  --ink-900: #f4f8fd;
+
+  --navy: #dbe6f5;
+  --green: #3ad3a6;
+  --emerald: #4ad6b0;
+  --mint: #10322b;
+  --hero-bg: #0d1728;
+  --white: #0b1220;
+  --card: #141f33;
+  --surface: #101a2b;
+  --border: #26374f;
+  --text: #d8e3f1;
+  --muted: #9fb0c7;
+
+  --cat-medicines: #2a2416;
+  --cat-personal: #221f39;
+  --cat-beauty: #33202a;
+  --cat-vitamins: #1f2a1a;
+  --cat-baby: #2e2318;
+  --cat-devices: #16263a;
+
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.32);
+  --elev-2: 0 2px 6px rgba(0, 0, 0, 0.42), 0 16px 38px rgba(0, 0, 0, 0.36);
+  --elev-3: 0 8px 20px rgba(0, 0, 0, 0.46), 0 30px 70px rgba(0, 0, 0, 0.42);
 }

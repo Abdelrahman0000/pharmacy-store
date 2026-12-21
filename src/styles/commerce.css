@@ -703,7 +703,7 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.35rem 0.5rem 0.35rem 0.9rem;
-  background: #ffffff;
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--r-pill);
   box-shadow: var(--shadow-sm);

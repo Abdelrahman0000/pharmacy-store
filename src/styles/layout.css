@@ -1,5 +1,5 @@
 .announce {
-  background: var(--navy);
+  background: var(--solid-dark);
   color: rgba(255, 255, 255, 0.88);
 }
 
@@ -44,7 +44,7 @@
   display: flex;
   flex-direction: column;
   min-block-size: 100vh;
-  background: #ffffff;
+  background: var(--card);
 }
 
 main {
@@ -55,7 +55,7 @@ main {
   position: sticky;
   inset-block-start: 0;
   z-index: 40;
-  background: #ffffff;
+  background: var(--card);
   border-block-end: 1px solid transparent;
   transition: box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
 }
@@ -179,7 +179,7 @@ main {
 
 .header-search:focus-within {
   border-color: var(--green);
-  background: #ffffff;
+  background: var(--card);
   color: var(--green);
 }
 
@@ -200,7 +200,7 @@ main {
   inline-size: 100%;
   border-radius: var(--r-sm);
   padding: 0.7rem 0.9rem;
-  background: #ffffff;
+  background: var(--card);
 }
 
 .header-branch {
@@ -214,7 +214,7 @@ main {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--navy);
-  background: #ffffff;
+  background: var(--card);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -247,7 +247,7 @@ main {
   margin-inline-end: auto;
   inline-size: min(86vw, 21rem);
   block-size: 100%;
-  background: #ffffff;
+  background: var(--card);
   padding: 1.25rem 1.25rem 1.6rem;
   display: flex;
   flex-direction: column;
@@ -301,7 +301,7 @@ main {
 }
 
 .site-footer {
-  background: #ffffff;
+  background: var(--card);
   border-block-start: 1px solid var(--border);
   padding-block: clamp(2.5rem, 4vw, 4rem) 1.5rem;
   margin-block-start: var(--section);
@@ -440,7 +440,7 @@ main {
   margin-inline-start: auto;
   inline-size: min(92vw, 28rem);
   block-size: 100%;
-  background: #ffffff;
+  background: var(--card);
   display: flex;
   flex-direction: column;
   padding: 1.4rem 1.4rem 1.6rem;
@@ -543,7 +543,7 @@ main {
   border: 1px solid var(--border);
   border-radius: var(--r-pill);
   block-size: 2.3rem;
-  background: #ffffff;
+  background: var(--card);
 }
 
 .stepper__button {
@@ -614,7 +614,7 @@ main {
 .dialog__panel {
   position: relative;
   inline-size: min(100%, 32rem);
-  background: #ffffff;
+  background: var(--card);
   border-radius: var(--r-lg);
   padding: 1.6rem;
   display: grid;
@@ -657,7 +657,7 @@ main {
 
 .branch-option:hover {
   border-color: var(--green);
-  background: #ffffff;
+  background: var(--card);
 }
 
 .branch-option__icon {
@@ -695,7 +695,7 @@ main {
 }
 
 .toast {
-  background: var(--navy);
+  background: var(--solid-dark);
   color: #ffffff;
   padding: 0.7rem 1.2rem;
   font-size: 0.9rem;
