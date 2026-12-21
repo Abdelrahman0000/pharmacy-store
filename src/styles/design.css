@@ -3222,7 +3222,7 @@
 }
 
 .product-grid--4 {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .product-card {
@@ -3254,17 +3254,13 @@
   font-size: var(--step--2);
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 999px) {
   .product-grid--4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 900px) {
-  .product-grid--4 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .product-card .product-media {
     block-size: 150px;
   }

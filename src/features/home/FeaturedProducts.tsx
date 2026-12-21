@@ -13,7 +13,7 @@ export function FeaturedProducts() {
   const featured = [...entries]
     .filter((entry) => entry.minPrice !== null)
     .sort((a, b) => new Date(b.product.createdAt).getTime() - new Date(a.product.createdAt).getTime())
-    .slice(0, 8);
+    .slice(0, 12);
 
   return (
     <section className="section featured" aria-labelledby="featured-title">
@@ -32,7 +32,7 @@ export function FeaturedProducts() {
 
         {isLoading ? (
           <div className="product-grid product-grid--4">
-            {[0, 1, 2, 3].map((key) => (
+            {[0, 1, 2, 3, 4, 5].map((key) => (
               <div key={key} className="skeleton product-card-skeleton" />
             ))}
           </div>
