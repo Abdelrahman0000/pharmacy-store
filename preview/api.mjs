@@ -41,6 +41,35 @@ const rates = branchZoneRates.map(([branchId, zoneId, service, fee, minMinutes, 
   zone: zones.find((zone) => zone.id === zoneId),
 }));
 
+const categories = [
+  {
+    id: 1,
+    key: 'pain',
+    nameAr: 'مسكنات',
+    nameEn: 'Pain relief',
+    description: null,
+    imageUrl: null,
+    sortOrder: 1,
+    isActive: true,
+    createdAt: '2026-12-21T09:00:00.000Z',
+    updatedAt: '2026-12-21T09:00:00.000Z',
+    productCount: 0,
+  },
+  {
+    id: 2,
+    key: 'daily-care',
+    nameAr: 'عناية يومية',
+    nameEn: 'Daily care',
+    description: null,
+    imageUrl: null,
+    sortOrder: 2,
+    isActive: true,
+    createdAt: '2026-12-21T09:00:00.000Z',
+    updatedAt: '2026-12-21T09:00:00.000Z',
+    productCount: 0,
+  },
+];
+
 function send(res, status, body) {
   const payload = JSON.stringify(body ?? null);
   res.writeHead(status, {
@@ -162,6 +191,18 @@ const server = createServer(async (req, res) => {
 
   if (method === 'GET' && path === '/') {
     send(res, 200, 'Welcome to our Pharmacy!');
+    return;
+  }
+
+  if (method === 'GET' && path === '/categories') {
+    send(res, 200, categories);
+    return;
+  }
+
+  if (method === 'GET' && path.startsWith('/categories/')) {
+    const key = path.split('/')[2];
+    const category = categories.find((item) => item.key === key);
+    send(res, 200, category ?? { message: `Category ${key} not found`, statusCode: 404 });
     return;
   }
 

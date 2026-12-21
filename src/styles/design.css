@@ -1735,3 +1735,372 @@
   font-size: 0.82rem;
   color: var(--muted);
 }
+
+.offers-page {
+  padding-block-end: clamp(2.5rem, 5vw, 4rem);
+}
+
+.offers-page .container {
+  max-inline-size: 74rem;
+}
+
+.offers-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: end;
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  border-block-end: 1px solid var(--line);
+}
+
+.offers-hero h1 {
+  margin-block: 0.6rem 0.85rem;
+  max-inline-size: 20ch;
+  font-size: clamp(1.85rem, 1.2rem + 1.7vw, 2.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink-900);
+}
+
+.offers-hero__body {
+  max-inline-size: 52ch;
+  font-size: 0.98rem;
+  line-height: 1.95;
+  color: var(--muted);
+}
+
+.offers-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #ffffff;
+}
+
+.offers-stats__cell {
+  padding: 0.95rem 1rem;
+  border-inline-start: 1px solid var(--line);
+}
+
+.offers-stats__cell:first-child {
+  border-inline-start: 0;
+}
+
+.offers-stats dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+.offers-stats dd {
+  margin-block-start: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.offers-stats__unit {
+  margin-inline-start: 0.25rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.offers-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 1.15rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.offers-sort {
+  display: inline-flex;
+  gap: 1.1rem;
+}
+
+.offers-sort__btn {
+  padding: 0 0 0.3rem;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
+}
+
+.offers-sort__btn:hover {
+  color: var(--ink-800);
+}
+
+.offers-sort__btn.is-active {
+  color: var(--ink-900);
+  border-block-end-color: var(--brand-600);
+}
+
+.offers-toolbar__note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.offers-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-block: clamp(1.5rem, 3vw, 2.25rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--brand-600);
+  border-radius: var(--r-sm);
+  background: linear-gradient(180deg, #ffffff, var(--surface));
+}
+
+.offers-lead__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+
+.offers-lead__name {
+  margin-block: 0.55rem 0.35rem;
+  font-size: clamp(1.35rem, 1rem + 1.2vw, 1.9rem);
+  line-height: 1.35;
+  color: var(--ink-900);
+}
+
+.offers-lead__meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.offers-lead__prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-block-start: 1.15rem;
+}
+
+.offers-lead__price {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.offers-lead__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.offers-lead__price--best .offers-lead__label {
+  color: var(--brand-700);
+  font-weight: 600;
+}
+
+.offers-lead__strike {
+  font-size: 1rem;
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.offers-lead__side {
+  display: grid;
+  align-content: center;
+  gap: 0.55rem;
+  padding-inline-start: clamp(1rem, 2vw, 1.75rem);
+  border-inline-start: 1px dashed var(--line);
+}
+
+.offers-lead__save {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.1rem);
+  font-weight: 700;
+  color: var(--brand-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.offers-lead__percent {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.offers-lead__side .btn {
+  justify-self: start;
+  margin-block-start: 0.5rem;
+}
+
+.offers-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--line);
+}
+
+.offers-line {
+  border-block-end: 1px solid var(--line);
+  animation: offersLineIn 260ms var(--ease) both;
+}
+
+.offers-line__link {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) 8rem 9rem;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.85rem 0.35rem;
+  color: inherit;
+  transition: background var(--dur-2) var(--ease);
+}
+
+.offers-line__link:hover {
+  background: var(--surface);
+}
+
+.offers-line__index {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.offers-line__body {
+  display: grid;
+  gap: 0.15rem;
+  min-inline-size: 0;
+}
+
+.offers-line__name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.offers-line__meta {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.offers-line__cheap {
+  display: grid;
+  gap: 0.1rem;
+  justify-items: end;
+}
+
+.offers-line__branch {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.offers-line__gap {
+  display: grid;
+  gap: 0.1rem;
+  justify-items: end;
+  min-inline-size: 7rem;
+}
+
+.offers-line__gapValue {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--brand-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.offers-line__gapNote {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.offers-footnote {
+  margin-block-start: 1.25rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.offers-loading {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1.5rem;
+}
+
+.offers-loading__lead {
+  block-size: 11rem;
+  border-radius: var(--r-sm);
+}
+
+.offers-loading__line {
+  block-size: 2.9rem;
+  border-radius: var(--r-xs);
+}
+
+@keyframes offersLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .offers-hero {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .offers-lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .offers-lead__side {
+    padding-inline-start: 0;
+    padding-block-start: 1rem;
+    border-inline-start: 0;
+    border-block-start: 1px dashed var(--line);
+  }
+}
+
+@media (max-width: 620px) {
+  .offers-stats__cell {
+    padding: 0.7rem 0.6rem;
+  }
+
+  .offers-stats dd {
+    font-size: 1.15rem;
+  }
+
+  .offers-line__link {
+    grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+    row-gap: 0.35rem;
+    padding: 0.75rem 0.2rem;
+  }
+
+  .offers-line__cheap {
+    justify-items: start;
+    grid-column: 2;
+  }
+
+  .offers-line__gap {
+    grid-column: 2;
+    justify-items: start;
+    min-inline-size: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offers-line {
+    animation: none;
+  }
+}
