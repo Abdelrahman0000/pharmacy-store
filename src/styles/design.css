@@ -3195,67 +3195,44 @@
 
 .product-media {
   position: relative;
-}
-
-.product-media__mark {
-  position: absolute;
-  inset-block-end: 0.5rem;
-  inset-inline-start: 0.5rem;
   display: grid;
   place-items: center;
-  min-inline-size: 1.75rem;
-  block-size: 1.75rem;
-  padding-inline: 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: var(--r-xs);
-  background: var(--card);
-  color: var(--ink-500);
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1;
+  overflow: hidden;
+  background: var(--surface);
 }
 
 .product-media--empty {
-  display: grid;
-  place-items: center;
-  background: var(--surface);
   border: 1px solid var(--border);
 }
 
 .product-media__fallback {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 0.35rem;
+  gap: 0.45rem;
   padding: 1rem;
   text-align: center;
 }
 
+
+
+.product-media__fallback::before {
+  content: "";
+  inline-size: 1.75rem;
+  block-size: 2px;
+  border-radius: var(--r-pill);
+  background: var(--brand-500);
+}
+
 .product-media__monogram {
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: clamp(1.75rem, 3.2vw, 2.35rem);
   font-weight: 800;
-  color: var(--ink-600);
+  color: var(--ink-500);
   line-height: 1.1;
+  letter-spacing: 0.02em;
 }
 
 .product-media__form {
   font-size: 0.75rem;
   color: var(--ink-400);
-}
-
-[data-theme='dark'] body,
-[data-theme='dark'] .app-shell,
-[data-theme='dark'] .page,
-[data-theme='dark'] main,
-[data-theme='dark'] .catalog,
-[data-theme='dark'] .catalog__results,
-[data-theme='dark'] .container {
-  background-color: transparent;
-}
-
-[data-theme='dark'] body {
-  background-color: var(--white);
-}
-
-[data-theme='dark'] .catalog {
-  background-color: var(--white);
 }

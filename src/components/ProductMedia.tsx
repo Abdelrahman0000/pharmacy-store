@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { productImage, resolveForm } from "../lib/dosage";
-import { artVariant } from "../lib/variant";
+import { resolveForm } from "../lib/dosage";
 
 type ProductMediaProps = {
   imageUrl: string | null;
@@ -17,8 +16,7 @@ function monogram(name: string): string {
     .replace(/[\d٠-٩]+/g, " ")
     .split(/\s+/)
     .filter((word) => word.length > 0);
-  const letters = words.slice(0, 2).map((word) => Array.from(word)[0]);
-  return letters.join("");
+  return words.slice(0, 2).map((word) => Array.from(word)[0]).join("");
 }
 
 export function ProductMedia({
@@ -27,50 +25,29 @@ export function ProductMedia({
   name,
   ratio = "square",
   className,
-  priority,
-  seed,
 }: ProductMediaProps) {
-  const source = productImage(imageUrl, dosageForm);
   const form = resolveForm(dosageForm);
-  const mark = monogram(name);
   const [failed, setFailed] = useState(false);
-  const variant = seed === undefined ? null : artVariant(seed);
+  const mark = monogram(name);
+  const hasPhoto = Boolean(imageUrl) && !failed;
 
   return (
     <div
-      className={`product-media product-media--${ratio}${variant ? " product-media--art" : ""}${failed ? " product-media--empty" : ""}${className ? ` ${className}` : ""}`}
-      style={
-        variant
-          ? {
-              ["--art-tint" as string]: variant.tint,
-              ["--art-hue" as string]: `${variant.hue}deg`,
-              ["--art-rotate" as string]: `${variant.rotate}deg`,
-              ["--art-scale" as string]: `${variant.scale}`,
-              ["--art-flip" as string]: `${variant.flip}`,
-              ["--art-x" as string]: `${variant.shiftX}%`,
-              ["--art-y" as string]: `${variant.shiftY}%`,
-            }
-          : undefined
-      }
+      className={`product-media product-media--${ratio}${hasPhoto ? "" : " product-media--empty"}${className ? ` ${className}` : ""}`}
     >
-      {failed ? (
+      {hasPhoto ? (
+        <img
+          src={imageUrl ?? ""}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+        />
+      ) : (
         <div className="product-media__fallback">
           <span className="product-media__monogram">{mark}</span>
           <span className="product-media__form">{form.label}</span>
         </div>
-      ) : (
-        <>
-          <img
-            src={source}
-            alt={name}
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            onError={() => setFailed(true)}
-          />
-          <span className="product-media__mark" aria-hidden="true">
-            {mark}
-          </span>
-        </>
       )}
     </div>
   );
