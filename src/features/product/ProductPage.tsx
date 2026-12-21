@@ -81,7 +81,7 @@ export function ProductPage() {
         item.product.id !== entry.product.id &&
         item.categoryKeys.some((key) => entry.categoryKeys.includes(key)),
     )
-    .slice(0, 6);
+    .slice(0, 4);
   const categoryKey = entry.categoryKeys[0] ?? entry.formKey;
   const categoryLabel = entry.categoryKeys.length > 0 ? entry.categoryLabel : entry.formLabel;
 

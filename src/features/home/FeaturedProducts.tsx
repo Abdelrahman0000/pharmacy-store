@@ -13,7 +13,7 @@ export function FeaturedProducts() {
   const featured = [...entries]
     .filter((entry) => entry.minPrice !== null)
     .sort((a, b) => new Date(b.product.createdAt).getTime() - new Date(a.product.createdAt).getTime())
-    .slice(0, 12);
+    .slice(0, 10);
 
   return (
     <section className="section featured" aria-labelledby="featured-title">
