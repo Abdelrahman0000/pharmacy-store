@@ -283,15 +283,14 @@
   place-items: center;
   aspect-ratio: 1;
   border-radius: var(--r);
-  overflow: visible;
-  background: transparent;
+  overflow: hidden;
+  background: var(--cat-medicines);
 }
 
 .category-tile__media img {
-  inline-size: 84%;
-  block-size: 84%;
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 14px 26px rgba(16, 42, 86, 0.16));
   transition: transform 0.35s var(--ease);
 }
 
@@ -313,6 +312,30 @@
 .category-tile__count {
   font-size: 0.75rem;
   color: var(--muted);
+}
+
+.category-tile:nth-child(6n + 1) .category-tile__media {
+  background: var(--cat-medicines);
+}
+
+.category-tile:nth-child(6n + 2) .category-tile__media {
+  background: var(--cat-personal);
+}
+
+.category-tile:nth-child(6n + 3) .category-tile__media {
+  background: var(--cat-beauty);
+}
+
+.category-tile:nth-child(6n + 4) .category-tile__media {
+  background: var(--cat-vitamins);
+}
+
+.category-tile:nth-child(6n + 5) .category-tile__media {
+  background: var(--cat-baby);
+}
+
+.category-tile:nth-child(6n + 6) .category-tile__media {
+  background: var(--cat-devices);
 }
 
 .categories__empty {

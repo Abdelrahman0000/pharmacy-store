@@ -26,8 +26,8 @@ export function Hero() {
         <div className="hero__copy">
           <p className="eyebrow">صحة وجمال</p>
           <h1 id="hero-title" className="display hero__title">
-            صيدليتك المفضلة
-            <span className="hero__title-accent">في متناول يدك</span>
+            عنايتك اليومية
+            <span className="hero__title-accent">تبدأ من هنا</span>
           </h1>
           <p className="lede hero__lede">
             عناية بالبشرة والجسم، روتين عناية يومي، ومنتجات صحية وجمالية مختارة
@@ -76,7 +76,7 @@ export function Hero() {
           <img
             className="hero__image"
             src="/media/3d/hero.webp"
-            alt="منتجات عناية وصحة بتصميم ثلاثي الأبعاد"
+            alt="منتجات عناية بالبشرة: كريم وسيروم ومنشفة ونباتات"
             width={1200}
             height={1200}
           />

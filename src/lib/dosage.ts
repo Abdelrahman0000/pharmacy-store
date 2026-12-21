@@ -5,59 +5,59 @@ export type FormInfo = {
 };
 
 const FORMS: Array<FormInfo & { aliases: string[] }> = [
-  { key: 'tablet', label: 'أقراص', image: '/media/3d/cat3d-tablet.png', aliases: ['tablet', 'tablets', 'tab', 'أقراص', 'قرص'] },
+  { key: 'tablet', label: 'أقراص', image: '/media/3d/cat-medicines.webp', aliases: ['tablet', 'tablets', 'tab', 'أقراص', 'قرص'] },
   {
     key: 'capsule',
     label: 'كبسولات',
-    image: '/media/3d/cat3d-capsule.png',
+    image: '/media/3d/cat-vitamins.webp',
     aliases: ['capsule', 'capsules', 'cap', 'كبسولات', 'كبسولة'],
   },
   {
     key: 'syrup',
     label: 'شراب ومحاليل',
-    image: '/media/3d/cat3d-syrup.png',
+    image: '/media/3d/cat-baby.webp',
     aliases: ['syrup', 'suspension', 'solution', 'oral solution', 'elixir', 'شراب', 'محلول'],
   },
   {
     key: 'cream',
     label: 'كريمات ومراهم',
-    image: '/media/3d/cat3d-cream.png',
+    image: '/media/3d/cat-beauty.webp',
     aliases: ['cream', 'ointment', 'gel', 'lotion', 'كريم', 'مرهم', 'جل'],
   },
   {
     key: 'drops',
     label: 'قطرات',
-    image: '/media/3d/cat3d-drops.png',
+    image: '/media/3d/cat-personal.webp',
     aliases: ['drops', 'drop', 'eye drops', 'ear drops', 'nasal drops', 'قطرة', 'قطرات'],
   },
   {
     key: 'spray',
     label: 'بخاخات',
-    image: '/media/3d/cat3d-spray.png',
+    image: '/media/3d/cat-devices.webp',
     aliases: ['spray', 'inhaler', 'nasal spray', 'aerosol', 'بخاخ', 'سبراي'],
   },
   {
     key: 'injection',
     label: 'حقن',
-    image: '/media/3d/cat3d-tablet.png',
+    image: '/media/3d/cat-medicines.webp',
     aliases: ['injection', 'vial', 'ampoule', 'ampule', 'syringe', 'حقن', 'أمبول'],
   },
   {
     key: 'suppository',
     label: 'لبوس',
-    image: '/media/3d/cat3d-syrup.png',
+    image: '/media/3d/cat-baby.webp',
     aliases: ['suppository', 'suppositories', 'لبوس'],
   },
   {
     key: 'powder',
     label: 'مساحيق وأكياس',
-    image: '/media/3d/cat3d-syrup.png',
+    image: '/media/3d/cat-baby.webp',
     aliases: ['powder', 'sachet', 'granules', 'مسحوق', 'أكياس'],
   },
   {
     key: 'shampoo',
     label: 'شامبو وغسول',
-    image: '/media/3d/cat3d-drops.png',
+    image: '/media/3d/cat-personal.webp',
     aliases: ['shampoo', 'wash', 'cleanser', 'شامبو', 'غسول'],
   },
 ];
@@ -65,7 +65,7 @@ const FORMS: Array<FormInfo & { aliases: string[] }> = [
 export const FALLBACK_FORM: FormInfo = {
   key: 'other',
   label: 'منتجات أخرى',
-  image: '/media/3d/cat3d-drops.png',
+  image: '/media/3d/cat-personal.webp',
 };
 
 export const PLACEHOLDER_IMAGE = '/media/product-placeholder.webp';
