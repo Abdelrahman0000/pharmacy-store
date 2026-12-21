@@ -78,12 +78,14 @@ export function ConfirmationPage() {
             <h2 style={{ fontSize: '1.1rem', marginBlockEnd: '0.8rem' }}>المنتجات</h2>
             <div className="cart-table">
               {order.items.map((item) => (
-                <div key={item.id} className="cart-table__row" style={{ gridTemplateColumns: '1fr auto auto' }}>
+                <div key={item.id} className="cart-table__row" style={{ gridTemplateColumns: '1fr auto' }}>
                   <span className="cart-table__name">
                     {item.productNameSnapshot}
-                    <span className="cart-table__meta"> × {item.quantity}</span>
+                    <span className="cart-table__meta">
+                      {' '}× {item.quantity}
+                      {item.quantity > 1 ? ` · ${formatMoney(item.unitPrice)} ج.م للوحدة` : ''}
+                    </span>
                   </span>
-                  <span className="small muted">{formatMoney(item.unitPrice)} ج.م</span>
                   <Price value={item.totalPrice} size="sm" />
                 </div>
               ))}
