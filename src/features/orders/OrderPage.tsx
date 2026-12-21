@@ -1,21 +1,34 @@
-import { Link, useParams } from 'react-router-dom';
-import { archivedOrder } from './orderArchive';
-import { STATUS_FLOW, statusLabel } from './statusLabels';
-import { formatDateTime, formatMoney, formatWindow } from '../../lib/format';
-import { Price } from '../../components/Price';
-import { EmptyState } from '../../components/EmptyState';
+import { Link, useParams } from "react-router-dom";
+import { useMyOrder } from "./useMyOrders";
+import { STATUS_FLOW, statusLabel } from "./statusLabels";
+import { formatDateTime, formatMoney, formatWindow } from "../../lib/format";
+import { Price } from "../../components/Price";
+import { EmptyState } from "../../components/EmptyState";
 
 export function OrderPage() {
   const { id } = useParams<{ id: string }>();
-  const order = archivedOrder(Number(id));
+  const { order, isLoading } = useMyOrder(Number(id));
+
+  if (isLoading) {
+    return (
+      <div className="page">
+        <div className="container">
+          <div
+            className="skeleton"
+            style={{ height: "16rem", borderRadius: "18px" }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (!order) {
     return (
       <div className="page">
         <div className="container">
           <EmptyState
-            title="الطلب غير موجود على هذا الجهاز"
-            body="سجل الطلبات محلي حاليًا، لذلك لا يظهر طلب أُنشئ من متصفح آخر."
+            title="الطلب غير موجود"
+            body="مفيش طلب بالرقم ده على حسابك. راجع قائمة طلباتك."
             action={
               <Link to="/orders" className="btn btn--sm">
                 كل الطلبات
@@ -43,7 +56,7 @@ export function OrderPage() {
         <header className="page-head">
           <h1>طلب {order.orderNumber}</h1>
           <p>
-            {formatDateTime(order.placedAt)} · {statusLabel(order.status)} ·{' '}
+            {formatDateTime(order.placedAt)} · {statusLabel(order.status)} ·{" "}
             {order.items.length} منتج
           </p>
         </header>
@@ -55,23 +68,24 @@ export function OrderPage() {
               <div className="timeline">
                 {STATUS_FLOW.map((step, index) => (
                   <div key={step} className="timeline__item">
-                    <span className={`timeline__dot${index <= currentIndex ? ' timeline__dot--current' : ''}`} />
+                    <span
+                      className={`timeline__dot${index <= currentIndex ? " timeline__dot--current" : ""}`}
+                    />
                     <div>
                       <p className="timeline__title">{statusLabel(step)}</p>
                       <p className="timeline__meta">
                         {index < currentIndex
-                          ? 'تم'
+                          ? "تم"
                           : index === currentIndex
-                            ? 'الحالة الحالية عند آخر تحديث'
-                            : 'لم تبدأ بعد'}
+                            ? "الحالة الحالية عند آخر تحديث"
+                            : "لم تبدأ بعد"}
                       </p>
                     </div>
                   </div>
                 ))}
               </div>
               <p className="summary__note">
-                الحالة المعروضة هي آخر حالة معروفة عند إنشاء الطلب. التحديث المباشر يحتاج نقطة «طلباتي» على
-                الخادم، وهي غير متاحة للعميل بعد.
+                الحالة المعروضة هي آخر حالة محفوظة للطلب على الخادم.
               </p>
             </div>
 
@@ -79,12 +93,21 @@ export function OrderPage() {
               <h2>المنتجات</h2>
               <div className="cart-table">
                 {order.items.map((item) => (
-                  <div key={item.id} className="cart-table__row" style={{ gridTemplateColumns: '1fr auto auto' }}>
+                  <div
+                    key={item.id}
+                    className="cart-table__row"
+                    style={{ gridTemplateColumns: "1fr auto auto" }}
+                  >
                     <span className="cart-table__name">
                       {item.productNameSnapshot}
-                      <span className="cart-table__meta"> × {item.quantity}</span>
+                      <span className="cart-table__meta">
+                        {" "}
+                        × {item.quantity}
+                      </span>
                     </span>
-                    <span className="small muted">{formatMoney(item.unitPrice)} ج.م</span>
+                    <span className="small muted">
+                      {formatMoney(item.unitPrice)} ج.م
+                    </span>
                     <Price value={item.totalPrice} size="sm" />
                   </div>
                 ))}
@@ -106,25 +129,37 @@ export function OrderPage() {
               <span>الإجمالي</span>
               <Price value={order.totalAmount} size="sm" />
             </div>
-            {order.estimatedMinMinutes !== null || order.estimatedMaxMinutes !== null ? (
+            {order.estimatedMinMinutes !== null ||
+            order.estimatedMaxMinutes !== null ? (
               <p className="summary__note">
-                الوقت المتوقع: {formatWindow(order.estimatedMinMinutes, order.estimatedMaxMinutes)}
+                الوقت المتوقع:{" "}
+                {formatWindow(
+                  order.estimatedMinMinutes,
+                  order.estimatedMaxMinutes,
+                )}
               </p>
             ) : null}
             <div className="summary__note">
               <p>
-                {order.recipientName} — <span dir="ltr">{order.recipientPhone}</span>
+                {order.recipientName} —{" "}
+                <span dir="ltr">{order.recipientPhone}</span>
               </p>
               <p>
-                {order.addressSnapshot.street}، مبنى {order.addressSnapshot.buildingNumber}
-                {order.addressSnapshot.floor ? `، دور ${order.addressSnapshot.floor}` : ''}
+                {order.addressSnapshot.street}، مبنى{" "}
+                {order.addressSnapshot.buildingNumber}
+                {order.addressSnapshot.floor
+                  ? `، دور ${order.addressSnapshot.floor}`
+                  : ""}
               </p>
               <p>
-                {order.addressSnapshot.zone.name}، {order.addressSnapshot.zone.city}،{' '}
+                {order.addressSnapshot.zone.name}،{" "}
+                {order.addressSnapshot.zone.city}،{" "}
                 {order.addressSnapshot.zone.governorate}
               </p>
             </div>
-            {order.customerNotes ? <p className="summary__note">ملاحظات: {order.customerNotes}</p> : null}
+            {order.customerNotes ? (
+              <p className="summary__note">ملاحظات: {order.customerNotes}</p>
+            ) : null}
           </aside>
         </div>
       </div>
