@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { authApi, accountApi, cartApi } from '../../lib/endpoints';
+import { authApi, accountApi } from '../../lib/endpoints';
 import {
   TOKEN_KEY,
   clearStoredToken,
@@ -9,7 +9,7 @@ import {
   setSessionExpiredHandler,
 } from '../../lib/http';
 import type { AuthUser, Profile } from '../../types/api';
-import { clearPendingCartItem, readPendingCartItem } from '../cart/useAddToCart';
+import { recoverPendingCartItem } from '../cart/pendingCart';
 
 type AuthContextValue = {
   token: string | null;
@@ -20,19 +20,6 @@ type AuthContextValue = {
   logout: () => void;
   refreshUser: () => void;
 };
-
-function readSelectedBranch(): number | null {
-  try {
-    const raw = localStorage.getItem('pharmora.branch');
-    if (!raw) {
-      return null;
-    }
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -89,18 +76,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isActive: result.user.isActive,
         isPhoneVerified: result.user.isPhoneVerified,
       } satisfies Profile);
-      const pending = readPendingCartItem();
-      if (pending) {
-        clearPendingCartItem();
-        const branchId = readSelectedBranch();
-        if (branchId !== null) {
-          try {
-            await cartApi.addItem(branchId, pending.productId, pending.quantity);
-          } catch {
-            queryClient.setQueryData(['pending-cart-error'], true);
-          }
-          await queryClient.invalidateQueries({ queryKey: ['cart'] });
-        }
+      const recovery = await recoverPendingCartItem();
+      if (recovery === 'kept') {
+        queryClient.setQueryData(['pending-cart-error'], true);
+      }
+      if (recovery !== 'none') {
+        await queryClient.invalidateQueries({ queryKey: ['cart'] });
       }
     },
     [queryClient],
