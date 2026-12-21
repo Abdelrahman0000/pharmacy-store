@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { QuantityStepper } from '../../components/QuantityStepper';
 import { Price } from '../../components/Price';
 import { ProductMedia } from '../../components/ProductMedia';
+import { productPhotoById } from '../../lib/productPhoto';
 
 export function CartDrawer() {
   const { cartOpen, closeCart } = useUi();
@@ -74,7 +75,7 @@ export function CartDrawer() {
               {view.lines.map((line) => (
                 <li key={line.productId} className="cart-line">
                   <ProductMedia
-                    imageUrl={null}
+                    imageUrl={productPhotoById(line.productId)}
                     dosageForm={line.dosageForm}
                     name={line.name}
                     ratio="square"

@@ -4,7 +4,7 @@ import { cartApi } from "../../lib/endpoints";
 import { useCatalogue } from "../catalog/useCatalogue";
 import { useAuth } from "../auth/AuthProvider";
 import { useBranch } from "../branch/BranchProvider";
-import { productImage } from "../../lib/dosage";
+import { productPhoto } from "../../lib/productPhoto";
 
 export type CartLine = {
   lineId: number | null;
@@ -66,7 +66,7 @@ export function useCart() {
         productId: item.productId,
         name: item.product.name,
         dosageForm: item.product.dosageForm,
-        image: productImage(item.product.imageUrl, item.product.dosageForm),
+        image: productPhoto(item.product) ?? "",
         unitPrice: offer ? offer.price : null,
         quantity: item.quantity,
       };

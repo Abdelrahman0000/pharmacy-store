@@ -7,6 +7,7 @@ import { useBranch } from '../branch/BranchProvider';
 import { useAddToCart } from '../cart/useAddToCart';
 import { catalogApi } from '../../lib/endpoints';
 import { ProductMedia } from '../../components/ProductMedia';
+import { productPhoto } from '../../lib/productPhoto';
 import { Price } from '../../components/Price';
 import { QuantityStepper } from '../../components/QuantityStepper';
 import { EmptyState } from '../../components/EmptyState';
@@ -100,7 +101,7 @@ export function ProductPage() {
         <div className="product-detail">
           <div className="product-detail__media">
             <ProductMedia
-              imageUrl={entry.product.imageUrl}
+              imageUrl={productPhoto(entry.product)}
               dosageForm={entry.product.dosageForm}
               name={entry.product.name}
               ratio="square"

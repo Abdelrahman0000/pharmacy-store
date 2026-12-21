@@ -33,7 +33,7 @@ export function ProductMedia({
 
   return (
     <div
-      className={`product-media product-media--${ratio}${hasPhoto ? "" : " product-media--empty"}${className ? ` ${className}` : ""}`}
+      className={`product-media product-media--${ratio}${hasPhoto ? " product-media--photo" : " product-media--empty"}${className ? ` ${className}` : ""}`}
     >
       {hasPhoto ? (
         <img

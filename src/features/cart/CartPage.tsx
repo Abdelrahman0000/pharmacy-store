@@ -5,6 +5,7 @@ import { useBranch } from '../branch/BranchProvider';
 import { useAuth } from '../auth/AuthProvider';
 import { QuantityStepper } from '../../components/QuantityStepper';
 import { ProductMedia } from '../../components/ProductMedia';
+import { productPhotoById } from '../../lib/productPhoto';
 import { Price } from '../../components/Price';
 import { EmptyState } from '../../components/EmptyState';
 
@@ -51,7 +52,7 @@ export function CartPage() {
                 {view.lines.map((line) => (
                   <div key={line.productId} className="cart-table__row">
                     <ProductMedia
-                      imageUrl={null}
+                      imageUrl={productPhotoById(line.productId)}
                       dosageForm={line.dosageForm}
                       name={line.name}
                       ratio="square"

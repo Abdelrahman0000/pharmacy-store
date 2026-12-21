@@ -405,7 +405,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  background: #f4f8fd;
+  background: var(--surface);
   overflow: hidden;
 }
 

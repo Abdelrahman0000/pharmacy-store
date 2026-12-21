@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import type { CatalogueEntry } from '../features/catalog/useCatalogue';
 import { priceForBranch } from '../features/catalog/useCatalogue';
 import { ProductMedia } from './ProductMedia';
+import { productPhoto } from '../lib/productPhoto';
 import { Price } from './Price';
 
 type ProductCardProps = {
@@ -20,7 +21,7 @@ export function ProductCard({ entry, branchId, onAdd, index = 0 }: ProductCardPr
     <article className="product-card" style={{ ['--delay' as string]: `${Math.min(index, 8) * 45}ms` }}>
       <Link to={`/product/${entry.product.id}`} className="product-card__link">
         <ProductMedia
-          imageUrl={entry.product.imageUrl}
+          imageUrl={productPhoto(entry.product)}
           dosageForm={entry.product.dosageForm}
           name={entry.product.name}
           ratio="square"
