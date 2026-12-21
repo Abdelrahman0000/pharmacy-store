@@ -57,6 +57,11 @@ npm run dev   # port 5173
 
 Demo account for the preview server: `demo@pharmora.app` / `pharmora123`.
 
+## Product documents
+
+- `GAPS.md` — what the API provides, what the storefront does with it, and every place the UI is deliberately honest about a missing capability.
+- `docs/READINESS.md` — the commercial readiness assessment with the score and the decisions that remain open.
+
 ## Scripts
 
 | Command | What it does |
