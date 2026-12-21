@@ -80,6 +80,9 @@ export function CheckoutPage() {
       { fee: number; window: string | null }
     >();
     for (const rate of rates) {
+      if (rate.service === "SCHEDULED") {
+        continue;
+      }
       const fee = Number(rate.fee);
       const current = map.get(rate.service);
       if (!current || fee < current.fee) {
