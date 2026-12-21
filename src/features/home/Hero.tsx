@@ -76,10 +76,10 @@ export function Hero() {
           <figure className="hero__frame">
             <img
               className="hero__image"
-              src="/media/hero-pharmacy.webp"
-              alt="صيدلية Pharmora: برطمانات وعلب دواء وشريط أقراص وسيروم وكريم عناية مرتبين على سطح فاتح"
-              width={1400}
-              height={1400}
+              src="/media/hero-products.webp"
+              alt="منتجات Pharmora برندر ثلاثي الأبعاد: برطمان دوا وشريط أقراص وسيروم وكريم عناية وصندوق إسعاف"
+              width={1200}
+              height={944}
               loading="eager"
               decoding="async"
             />

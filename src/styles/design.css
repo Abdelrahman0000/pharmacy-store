@@ -461,20 +461,37 @@
 
 .hero__frame {
   position: relative;
-  inline-size: min(100%, 30rem);
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 32rem);
   margin: 0;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: var(--r-xl);
-  background: #ffffff;
-  box-shadow: var(--elev-3);
+}
+
+.hero__frame::before {
+  content: "";
+  position: absolute;
+  inset: 4% -2% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 55%, rgba(8, 168, 120, 0.16), rgba(8, 168, 120, 0) 62%);
+}
+
+.hero__frame::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 4%;
+  inline-size: 58%;
+  block-size: 1.6rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 42, 86, 0.22), rgba(16, 42, 86, 0) 72%);
+  filter: blur(0.5rem);
 }
 
 .hero__image {
+  position: relative;
+  z-index: 1;
   inline-size: 100%;
   block-size: auto;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
+  filter: drop-shadow(0 1.75rem 2.25rem rgba(16, 42, 86, 0.18));
 }
 
 .hero__card {
