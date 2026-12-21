@@ -80,7 +80,7 @@ export function CheckoutPage() {
       { fee: number; window: string | null }
     >();
     for (const rate of rates) {
-      if (rate.service === "SCHEDULED") {
+      if (rate.service === "SCHEDULED" || rate.service === "SUPER_EXPRESS") {
         continue;
       }
       const fee = Number(rate.fee);

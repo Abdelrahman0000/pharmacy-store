@@ -91,7 +91,8 @@ describe('checkout service options', () => {
 
     await waitFor(() => expect(screen.queryByText('توصيل قياسي')).not.toBeNull());
 
-    expect(screen.queryByText('توصيل سريع جدًا')).not.toBeNull();
+    expect(screen.queryByText('توصيل سريع')).not.toBeNull();
+    expect(screen.queryByText('توصيل سريع جدًا')).toBeNull();
     expect(screen.queryByText('توصيل مجدول')).toBeNull();
   });
 });
