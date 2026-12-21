@@ -1,7 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { authApi, accountApi, cartApi } from '../../lib/endpoints';
-import { TOKEN_KEY } from '../../lib/http';
+import {
+  TOKEN_KEY,
+  clearStoredToken,
+  expireSession,
+  isUnauthorizedError,
+  setSessionExpiredHandler,
+} from '../../lib/http';
 import type { AuthUser, Profile } from '../../types/api';
 import { clearPendingCartItem, readPendingCartItem } from '../cart/useAddToCart';
 
@@ -36,21 +42,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const meQuery = useQuery({
     queryKey: ['me', token],
-    queryFn: accountApi.me,
+    queryFn: async () => {
+      try {
+        return await accountApi.me();
+      } catch (error) {
+        if (isUnauthorizedError(error)) {
+          expireSession();
+        }
+        throw error;
+      }
+    },
     enabled: Boolean(token),
     retry: false,
     staleTime: 60_000,
   });
 
-  const tokenRejected = meQuery.isError;
+  const clearSession = useCallback(() => {
+    clearStoredToken();
+    setToken(null);
+  }, []);
 
   useEffect(() => {
-    if (tokenRejected) {
-      localStorage.removeItem(TOKEN_KEY);
-    }
-  }, [tokenRejected]);
+    setSessionExpiredHandler(clearSession);
 
-  const activeToken = tokenRejected ? null : token;
+    return () => setSessionExpiredHandler(null);
+  }, [clearSession]);
+
+  useEffect(() => {
+    if (token === null) {
+      queryClient.clear();
+    }
+  }, [token, queryClient]);
+
+  const activeToken = token;
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -83,10 +107,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken(null);
-    queryClient.clear();
-  }, [queryClient]);
+    clearSession();
+  }, [clearSession]);
 
   const refreshUser = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -95,14 +117,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       token: activeToken,
-      user: tokenRejected ? null : (meQuery.data ?? null),
+      user: meQuery.data ?? null,
       isAuthenticated: Boolean(activeToken),
       isLoading: Boolean(activeToken) && meQuery.isLoading,
       login,
       logout,
       refreshUser,
     }),
-    [activeToken, tokenRejected, meQuery.data, meQuery.isLoading, login, logout, refreshUser],
+    [activeToken, meQuery.data, meQuery.isLoading, login, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
