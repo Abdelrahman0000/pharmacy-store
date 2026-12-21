@@ -2997,6 +2997,10 @@
     transform: translateY(0);
   }
 
+  .catalog__filters-panel .filter-panel__head {
+    display: none;
+  }
+
   .catalog__filters-head {
     display: flex;
     align-items: center;

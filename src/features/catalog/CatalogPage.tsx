@@ -377,7 +377,7 @@ export function CatalogPage() {
             />
             <div className="catalog__filters-panel">
               <div className="catalog__filters-head">
-                <span>تصفية النتائج</span>
+                <span>التصفية</span>
                 <button
                   type="button"
                   className="icon-btn"
