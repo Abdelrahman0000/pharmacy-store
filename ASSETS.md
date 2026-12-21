@@ -8,8 +8,7 @@ actually there, what uses it, and where it came from.
 | File | Size | Used by | What it is |
 | --- | --- | --- | --- |
 | `public/media/hero-pharmacy.webp` | 1400 × 1400 | `src/features/home/Hero.tsx` | Still life of a full pharmacy: pill bottles, a blister strip, an amber serum dropper, a cream jar and a folded mint towel on a light surface. |
-| `public/media/campaign-delivery.webp` | 1600 × 1067 | `src/features/home/Campaign.tsx` | Mint delivery scooter with a plain white medical box on a dark navy/teal studio. Not currently referenced by the page. |
-| `public/media/campaign-delivery-light.webp` | 1600 × 1067 | `src/features/home/Campaign.tsx` | The same scooter and box on a light mint studio, so the vehicle reads clearly inside the dark campaign panel. This is the file the page uses. |
+| `public/media/campaign-scooter.webp` | 1200 × 1002, transparent | `src/features/home/Campaign.tsx` | Mint delivery scooter with a plain white medical box, cut out on a transparent background so it sits directly on the dark campaign panel. |
 
 Both were made for this project: no people, no lettering, no logos and no
 third-party packaging. They are brand assets, not stock photography, and they can
@@ -44,7 +43,8 @@ once. No packaging is fabricated per product.
 
 These files are still in the repository but no component uses them:
 
-- `public/media/hero.webp`, `public/media/campaign.webp`
+- `public/media/hero.webp`, `public/media/campaign.webp`,
+  `public/media/campaign-delivery.webp`
 - `public/media/cat-tablet.webp`, `cat-capsule.webp`, `cat-syrup.webp`,
   `cat-cream.webp`, `cat-drops.webp`, `cat-spray.webp`
 - `public/media/3d/hero.webp`, `public/media/3d/rider.webp`
