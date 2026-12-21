@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
-import { Wordmark } from '../components/Wordmark';
-import { useCart } from '../features/cart/useCart';
-import { useUi } from '../features/ui/UiProvider';
-import { useAuth } from '../features/auth/AuthProvider';
+import { useEffect, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Bell, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Wordmark } from "../components/Wordmark";
+import { useCart } from "../features/cart/useCart";
+import { useUi } from "../features/ui/UiProvider";
+import { useAuth } from "../features/auth/AuthProvider";
+import { useUnreadCount } from "../features/notifications/useNotifications";
 
 type NavItem = {
   to: string;
@@ -14,43 +15,45 @@ type NavItem = {
 };
 
 const LINKS: NavItem[] = [
-  { to: '/', label: 'الرئيسية', end: true },
-  { to: '/products', label: 'المنتجات' },
-  { to: '/categories', label: 'الأقسام' },
-  { to: '/#services', label: 'خدماتنا', hash: true },
-  { to: '/about', label: 'عنّا' },
+  { to: "/", label: "الرئيسية", end: true },
+  { to: "/products", label: "المنتجات" },
+  { to: "/categories", label: "الأقسام" },
+  { to: "/#services", label: "خدماتنا", hash: true },
+  { to: "/about", label: "عنّا" },
 ];
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [term, setTerm] = useState('');
+  const [term, setTerm] = useState("");
   const { view } = useCart();
-  const { openCart } = useUi();
+  const { openCart, openNotifications } = useUi();
+  const unreadQuery = useUnreadCount();
+  const unreadCount = unreadQuery.data?.count ?? 0;
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
     if (!menuOpen) {
       return;
     }
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         setMenuOpen(false);
       }
     };
-    window.addEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
 
@@ -59,7 +62,7 @@ export function SiteHeader() {
     const query = term.trim();
     setMenuOpen(false);
     if (query.length === 0) {
-      navigate('/search');
+      navigate("/search");
       return;
     }
     navigate(`/search?q=${encodeURIComponent(query)}`);
@@ -71,7 +74,9 @@ export function SiteHeader() {
   };
 
   return (
-    <header className={`site-header${scrolled ? ' site-header--scrolled' : ''}`}>
+    <header
+      className={`site-header${scrolled ? " site-header--scrolled" : ""}`}
+    >
       <div className="container container--wide site-header__inner">
         <button
           type="button"
@@ -99,7 +104,9 @@ export function SiteHeader() {
                 key={link.to}
                 to={link.to}
                 end={link.end}
-                className={({ isActive }) => `site-nav__link${isActive ? ' site-nav__link--active' : ''}`}
+                className={({ isActive }) =>
+                  `site-nav__link${isActive ? " site-nav__link--active" : ""}`
+                }
               >
                 {link.label}
               </NavLink>
@@ -118,14 +125,40 @@ export function SiteHeader() {
               aria-label="ابحث في Pharmora"
             />
           </form>
-          <button type="button" className="icon-btn" onClick={openCart} aria-label="سلة الطلب">
-            <ShoppingBag size={18} strokeWidth={1.7} />
-            {view.count > 0 ? <span className="icon-btn__count">{view.count}</span> : null}
-          </button>
-          <Link
-            to={isAuthenticated ? '/account' : '/login'}
+          <button
+            type="button"
             className="icon-btn"
-            aria-label={isAuthenticated ? 'حسابي' : 'تسجيل الدخول'}
+            onClick={openCart}
+            aria-label="سلة الطلب"
+          >
+            <ShoppingBag size={18} strokeWidth={1.7} />
+            {view.count > 0 ? (
+              <span className="icon-btn__count">{view.count}</span>
+            ) : null}
+          </button>
+          {isAuthenticated ? (
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={openNotifications}
+              aria-label={
+                unreadCount > 0
+                  ? `الإشعارات، ${unreadCount} غير مقروء`
+                  : "الإشعارات"
+              }
+            >
+              <Bell size={18} strokeWidth={1.7} />
+              {unreadCount > 0 ? (
+                <span className="icon-btn__count">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              ) : null}
+            </button>
+          ) : null}
+          <Link
+            to={isAuthenticated ? "/account" : "/login"}
+            className="icon-btn"
+            aria-label={isAuthenticated ? "حسابي" : "تسجيل الدخول"}
           >
             <User size={18} strokeWidth={1.7} />
           </Link>
@@ -133,17 +166,37 @@ export function SiteHeader() {
       </div>
 
       {menuOpen ? (
-        <div className="mobile-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="قائمة التنقل">
-          <button type="button" className="mobile-menu__scrim" aria-label="إغلاق" onClick={() => setMenuOpen(false)} />
+        <div
+          className="mobile-menu"
+          id="site-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="قائمة التنقل"
+        >
+          <button
+            type="button"
+            className="mobile-menu__scrim"
+            aria-label="إغلاق"
+            onClick={() => setMenuOpen(false)}
+          />
           <div className="mobile-menu__panel">
             <div className="mobile-menu__head">
               <Wordmark />
-              <button type="button" className="icon-btn" onClick={() => setMenuOpen(false)} aria-label="إغلاق">
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setMenuOpen(false)}
+                aria-label="إغلاق"
+              >
                 <X size={18} strokeWidth={1.7} />
               </button>
             </div>
 
-            <form className="header-search header-search--mobile" onSubmit={submitSearch} role="search">
+            <form
+              className="header-search header-search--mobile"
+              onSubmit={submitSearch}
+              role="search"
+            >
               <Search size={15} strokeWidth={1.7} aria-hidden="true" />
               <input
                 type="search"
@@ -157,7 +210,12 @@ export function SiteHeader() {
             <nav className="mobile-menu__nav" aria-label="التنقل">
               {LINKS.map((link) =>
                 link.hash ? (
-                  <Link key={link.to} to={link.to} className="mobile-menu__link" onClick={() => setMenuOpen(false)}>
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className="mobile-menu__link"
+                    onClick={() => setMenuOpen(false)}
+                  >
                     {link.label}
                   </Link>
                 ) : (
@@ -165,7 +223,9 @@ export function SiteHeader() {
                     key={link.to}
                     to={link.to}
                     end={link.end}
-                    className={({ isActive }) => `mobile-menu__link${isActive ? ' mobile-menu__link--active' : ''}`}
+                    className={({ isActive }) =>
+                      `mobile-menu__link${isActive ? " mobile-menu__link--active" : ""}`
+                    }
                     onClick={() => setMenuOpen(false)}
                   >
                     {link.label}
@@ -176,19 +236,39 @@ export function SiteHeader() {
 
             <div className="mobile-menu__foot">
               <Link
-                to={isAuthenticated ? '/account' : '/login'}
+                to={isAuthenticated ? "/account" : "/login"}
                 className="btn btn--block"
                 onClick={() => setMenuOpen(false)}
               >
-                {isAuthenticated ? 'حسابي' : 'تسجيل الدخول'}
+                {isAuthenticated ? "حسابي" : "تسجيل الدخول"}
               </Link>
-              <button type="button" className="btn btn--ghost btn--block" onClick={openCartFromMenu}>
+              <button
+                type="button"
+                className="btn btn--ghost btn--block"
+                onClick={openCartFromMenu}
+              >
                 <ShoppingBag size={16} strokeWidth={1.7} aria-hidden="true" />
-                سلة الطلب{view.count > 0 ? ` (${view.count})` : ''}
+                سلة الطلب{view.count > 0 ? ` (${view.count})` : ""}
               </button>
-              <Link to="/orders" className="mobile-menu__footlink" onClick={() => setMenuOpen(false)}>
+              <Link
+                to="/orders"
+                className="mobile-menu__footlink"
+                onClick={() => setMenuOpen(false)}
+              >
                 طلباتي
               </Link>
+              {isAuthenticated ? (
+                <button
+                  type="button"
+                  className="mobile-menu__footlink mobile-menu__footlink--button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openNotifications();
+                  }}
+                >
+                  الإشعارات{unreadCount > 0 ? ` (${unreadCount})` : ""}
+                </button>
+              ) : null}
             </div>
           </div>
         </div>

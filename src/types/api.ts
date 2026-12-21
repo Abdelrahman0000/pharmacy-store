@@ -35,7 +35,8 @@ export type BranchProduct = {
   product: Product;
 };
 
-export type DeliveryService = 'STANDARD' | 'EXPRESS' | 'SUPER_EXPRESS' | 'SCHEDULED';
+export type DeliveryService =
+  "STANDARD" | "EXPRESS" | "SUPER_EXPRESS" | "SCHEDULED";
 
 export type DeliveryZone = {
   id: number;
@@ -58,7 +59,7 @@ export type BranchZoneRate = {
   zone: DeliveryZone;
 };
 
-export type AddressLabel = 'HOME' | 'WORK' | 'OTHER';
+export type AddressLabel = "HOME" | "WORK" | "OTHER";
 
 export type UserAddress = {
   id: number;
@@ -119,14 +120,14 @@ export type Profile = {
 };
 
 export type OrderStatus =
-  | 'PENDING'
-  | 'PREPARING'
-  | 'READY_FOR_DELIVERY'
-  | 'OUT_FOR_DELIVERY'
-  | 'CANCELLATION_REQUESTED'
-  | 'RETURNING'
-  | 'DELIVERED'
-  | 'CANCELLED';
+  | "PENDING"
+  | "PREPARING"
+  | "READY_FOR_DELIVERY"
+  | "OUT_FOR_DELIVERY"
+  | "CANCELLATION_REQUESTED"
+  | "RETURNING"
+  | "DELIVERED"
+  | "CANCELLED";
 
 export type OrderItem = {
   id: number;
@@ -153,8 +154,8 @@ export type Order = {
   branchId: number;
   status: OrderStatus;
   service: DeliveryService;
-  paymentMethod: 'CASH_ON_DELIVERY';
-  paymentStatus: 'PENDING' | 'COLLECTED';
+  paymentMethod: "CASH_ON_DELIVERY";
+  paymentStatus: "PENDING" | "COLLECTED";
   subtotal: string;
   deliveryFee: string;
   discountAmount: string;
@@ -205,4 +206,25 @@ export type CreateAddressPayload = {
   latitude: number;
   longitude: number;
   isPrimary?: boolean;
+};
+
+export type AppNotification = {
+  id: number;
+  title: string;
+  body: string;
+  type: string;
+  isRead: boolean;
+  orderId: number | null;
+  createdAt: string;
+};
+
+export type NotificationFeed = {
+  data: AppNotification[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    unreadCount: number;
+  };
 };

@@ -9,6 +9,7 @@ import type {
   CreateAddressPayload,
   DeliveryZone,
   LoginResponse,
+  NotificationFeed,
   Order,
   Product,
   Profile,
@@ -91,6 +92,27 @@ export const cartApi = {
   removeItem: (itemId: number) =>
     api.delete(`/cart/items/${itemId}`).then((r) => r.data),
   clear: () => api.delete("/cart").then((r) => r.data),
+};
+
+export const notificationsApi = {
+  list: (page = 1, limit = 20, unreadOnly = false) =>
+    api
+      .get<NotificationFeed>("/notifications", {
+        params: { page, limit, ...(unreadOnly ? { unreadOnly: true } : {}) },
+      })
+      .then((r) => r.data),
+  unreadCount: () =>
+    api
+      .get<{ count: number }>("/notifications/unread-count")
+      .then((r) => r.data),
+  markRead: (id: number) =>
+    api
+      .patch<{ id: number; isRead: boolean }>(`/notifications/${id}/read`)
+      .then((r) => r.data),
+  markAllRead: () =>
+    api
+      .patch<{ updated: number }>("/notifications/read-all")
+      .then((r) => r.data),
 };
 
 export const checkoutApi = {
