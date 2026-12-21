@@ -1,26 +1,26 @@
 const CATEGORY_ART: Record<string, string> = {
-  'pain-relief': '/media/3d/cat-medicines.webp',
-  antipyretic: '/media/3d/cat-medicines.webp',
-  antibiotic: '/media/3d/cat-medicines.webp',
-  colon: '/media/3d/cat-medicines.webp',
-  stomach: '/media/3d/cat-medicines.webp',
-  'cold-cough': '/media/3d/cat-medicines.webp',
-  respiratory: '/media/3d/cat-devices.webp',
-  allergy: '/media/3d/cat-medicines.webp',
-  cardio: '/media/3d/cat-devices.webp',
-  diabetes: '/media/3d/cat-devices.webp',
-  vitamins: '/media/3d/cat-vitamins.webp',
-  'skin-care': '/media/3d/cat-beauty.webp',
-  cosmetics: '/media/3d/cat-beauty.webp',
-  'hair-care': '/media/3d/cat-personal.webp',
-  'personal-care': '/media/3d/cat-personal.webp',
-  'oral-care': '/media/3d/cat-personal.webp',
-  'mother-baby': '/media/3d/cat-baby.webp',
-  'eye-care': '/media/3d/cat-personal.webp',
-  'medical-supplies': '/media/3d/cat-devices.webp',
+  'pain-relief': '/categories/pain-relief.svg',
+  'antipyretic': '/categories/antipyretic.svg',
+  'antibiotic': '/categories/antibiotic.svg',
+  'colon': '/categories/colon.svg',
+  'stomach': '/categories/stomach.svg',
+  'cold-cough': '/categories/cold-cough.svg',
+  'respiratory': '/categories/respiratory.svg',
+  'allergy': '/categories/allergy.svg',
+  'cardio': '/categories/cardio.svg',
+  'diabetes': '/categories/diabetes.svg',
+  'vitamins': '/categories/vitamins.svg',
+  'skin-care': '/categories/skin-care.svg',
+  'cosmetics': '/categories/cosmetics.svg',
+  'hair-care': '/categories/hair-care.svg',
+  'personal-care': '/categories/personal-care.svg',
+  'oral-care': '/categories/oral-care.svg',
+  'mother-baby': '/categories/mother-baby.svg',
+  'eye-care': '/categories/eye-care.svg',
+  'medical-supplies': '/categories/medical-supplies.svg',
 };
 
-export const DEFAULT_CATEGORY_ART = '/media/3d/cat-personal.webp';
+export const DEFAULT_CATEGORY_ART = '/categories/medical-supplies.svg';
 
 export function categoryArt(key: string, imageUrl?: string | null): string {
   if (imageUrl && imageUrl.trim().length > 0) {
