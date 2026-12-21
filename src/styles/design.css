@@ -3282,3 +3282,22 @@
     padding: 0.55rem 0.6rem 0.7rem;
   }
 }
+
+@media (max-width: 620px) {
+  .product-card__meta {
+    flex-wrap: wrap;
+    row-gap: 0.1rem;
+    font-size: 0.68rem;
+  }
+
+  .product-card__price {
+    flex-wrap: wrap;
+    row-gap: 0.15rem;
+    font-size: 0.9rem;
+  }
+
+  .product-card__branches {
+    white-space: nowrap;
+    font-size: 0.66rem;
+  }
+}
