@@ -3154,3 +3154,8 @@
   outline: 2px solid var(--brand-400);
   outline-offset: 2px;
 }
+
+.panel__head .btn {
+  flex: none;
+  white-space: nowrap;
+}
