@@ -299,7 +299,7 @@
 }
 
 .announce {
-  background: linear-gradient(90deg, var(--solid-dark), #16305e);
+  background: var(--bar-surface);
   color: #eaf3ff;
   font-size: var(--step--1);
 }
@@ -307,7 +307,8 @@
 .site-footer {
   margin-block-start: var(--section);
   padding-block: clamp(2.5rem, 4vw, 3.75rem) 1.5rem;
-  background: var(--solid-dark);
+  background: var(--footer-surface);
+  border-block-start: 1px solid var(--footer-line);
   color: #c8d6e8;
 }
 
@@ -2916,8 +2917,8 @@
 }
 
 .sort-switch__btn.is-active {
-  background: var(--solid-dark);
-  color: #ffffff;
+  background: var(--action-surface);
+  color: var(--action-ink);
 }
 
 .catalog-mobile-bar {
@@ -3046,8 +3047,8 @@
     inline-size: 100%;
     block-size: 2.9rem;
     border-radius: var(--r-lg);
-    background: var(--solid-dark);
-    color: #ffffff;
+    background: var(--action-surface);
+    color: var(--action-ink);
     font-weight: 700;
   }
 

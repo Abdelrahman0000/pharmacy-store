@@ -34,6 +34,11 @@
   --surface: #f6f9fc;
   --card: #ffffff;
   --solid-dark: #102a56;
+  --bar-surface: #102a56;
+  --footer-surface: #102a56;
+  --footer-line: transparent;
+  --action-surface: #102a56;
+  --action-ink: #ffffff;
 
   --cat-medicines: #fff8e8;
   --cat-personal: #f2f0ff;
@@ -674,6 +679,11 @@ ol {
   --white: #131518;
   --card: #1e2226;
   --surface: #191c20;
+  --bar-surface: #191c20;
+  --footer-surface: #191c20;
+  --footer-line: #2b3036;
+  --action-surface: #08a878;
+  --action-ink: #04120d;
   --border: #2b3036;
   --text: #d5dae1;
   --muted: #9aa2ad;

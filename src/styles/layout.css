@@ -1,5 +1,5 @@
 .announce {
-  background: var(--solid-dark);
+  background: var(--bar-surface);
   color: rgba(255, 255, 255, 0.88);
 }
 
@@ -696,8 +696,8 @@ main {
 }
 
 .toast {
-  background: var(--solid-dark);
-  color: #ffffff;
+  background: var(--action-surface);
+  color: var(--action-ink);
   padding: 0.7rem 1.2rem;
   font-size: 0.9rem;
   font-weight: 600;
