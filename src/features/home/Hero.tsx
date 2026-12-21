@@ -79,7 +79,7 @@ export function Hero() {
               src="/media/hero-products.webp"
               alt="منتجات Pharmora برندر ثلاثي الأبعاد: برطمان دوا وشريط أقراص وسيروم وكريم عناية وصندوق إسعاف"
               width={1200}
-              height={944}
+              height={940}
               loading="eager"
               decoding="async"
             />
