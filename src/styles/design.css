@@ -822,21 +822,33 @@
   position: relative;
   display: grid;
   place-items: center;
+  padding-block: 0.5rem 1rem;
 }
 
 .campaign__figure::before {
   content: "";
   position: absolute;
-  inset: 8%;
+  inset: -6% -2%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle at 50% 55%, rgba(22, 184, 176, 0.3), rgba(22, 184, 176, 0) 62%);
+}
+
+.campaign__figure::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 2%;
+  inline-size: 64%;
+  block-size: 1.4rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(3, 12, 26, 0.55), rgba(3, 12, 26, 0) 72%);
+  filter: blur(0.4rem);
 }
 
 .campaign__figure img {
   position: relative;
+  z-index: 1;
   inline-size: min(100%, 26rem);
-  border-radius: var(--r-lg);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+  filter: drop-shadow(0 1.5rem 2rem rgba(3, 12, 26, 0.45));
 }
 
 .delivery {
@@ -1669,5 +1681,20 @@
 
   .skeleton {
     animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .campaign__figure {
+    padding-block: 0.25rem 1.25rem;
+  }
+
+  .campaign__figure img {
+    inline-size: min(100%, 17rem);
+  }
+
+  .campaign__figure::after {
+    inset-block-end: 0.6rem;
+    inline-size: 58%;
   }
 }

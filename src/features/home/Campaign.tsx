@@ -43,8 +43,8 @@ export function Campaign() {
           </div>
           <div className="campaign__figure">
             <img
-              src="/media/campaign-delivery-light.webp"
-              alt="سكوتر توصيل أخضر بصندوق طبي أبيض على خلفية فاتحة"
+              src="/media/campaign-scooter.webp"
+              alt="سكوتر توصيل أخضر بصندوق طبي أبيض"
               loading="lazy"
               decoding="async"
             />
