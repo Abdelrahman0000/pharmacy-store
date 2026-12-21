@@ -650,6 +650,10 @@ ol {
 [data-theme='dark'] {
   color-scheme: dark;
 
+  --brand-50: #16241f;
+  --brand-100: #1a2b25;
+  --brand-200: #1f3a31;
+  --brand-300: #2a5c4c;
   --brand-600: #1fbd93;
   --brand-700: #4ad6b0;
   --brand-800: #7fe3c9;
