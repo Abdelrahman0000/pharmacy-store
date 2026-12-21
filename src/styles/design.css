@@ -3129,10 +3129,12 @@
   white-space: nowrap;
 }
 
-.catalog__filters-panel,
-.filter-panel {
-  scrollbar-width: thin;
-  scrollbar-color: var(--ink-300) transparent;
+@supports not selector(::-webkit-scrollbar) {
+  .catalog__filters-panel,
+  .filter-panel {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-300) transparent;
+  }
 }
 
 .catalog__filters-panel::-webkit-scrollbar,
