@@ -29,7 +29,7 @@ export function ProductCard({ entry, branchId, onAdd, index = 0 }: ProductCardPr
         {entry.product.requiresPrescription ? <span className="product-card__flag">بوصفة طبية</span> : null}
         <div className="product-card__body">
           <p className="product-card__meta">
-            <span>{entry.formLabel}</span>
+            <span>{entry.categoryLabel}</span>
             <span className="product-card__dot" aria-hidden="true" />
             <span>{entry.product.strength}</span>
           </p>

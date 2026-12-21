@@ -4,13 +4,13 @@ export type SortKey = 'newest' | 'price-asc' | 'price-desc' | 'name';
 
 type CatalogFiltersProps = {
   categories: CategorySummary[];
-  manufacturers: string[];
-  selectedForms: string[];
-  selectedMakers: string[];
+  manufacturers: { name: string; count: number }[];
+  selectedCategories: string[];
+  selectedMaker: string | null;
   prescriptionOnly: boolean;
   inBranchOnly: boolean;
-  onToggleForm: (key: string) => void;
-  onToggleMaker: (maker: string) => void;
+  onToggleCategory: (key: string) => void;
+  onMakerChange: (maker: string | null) => void;
   onPrescriptionChange: (value: boolean) => void;
   onBranchOnlyChange: (value: boolean) => void;
   onReset: () => void;
@@ -20,18 +20,18 @@ type CatalogFiltersProps = {
 export function CatalogFilters({
   categories,
   manufacturers,
-  selectedForms,
-  selectedMakers,
+  selectedCategories,
+  selectedMaker,
   prescriptionOnly,
   inBranchOnly,
-  onToggleForm,
-  onToggleMaker,
+  onToggleCategory,
+  onMakerChange,
   onPrescriptionChange,
   onBranchOnlyChange,
   onReset,
   hasBranch,
 }: CatalogFiltersProps) {
-  const activeCount = selectedForms.length + selectedMakers.length + (prescriptionOnly ? 1 : 0) + (inBranchOnly ? 1 : 0);
+  const activeCount = selectedCategories.length + (selectedMaker ? 1 : 0) + (prescriptionOnly ? 1 : 0) + (inBranchOnly ? 1 : 0);
 
   return (
     <aside className="filters" aria-label="تصفية المنتجات">
@@ -50,8 +50,8 @@ export function CatalogFilters({
           <label key={category.key} className="filters__option">
             <input
               type="checkbox"
-              checked={selectedForms.includes(category.key)}
-              onChange={() => onToggleForm(category.key)}
+              checked={selectedCategories.includes(category.key)}
+              onChange={() => onToggleCategory(category.key)}
             />
             <span>{category.label}</span>
             <span className="filters__count">{category.count}</span>
@@ -63,21 +63,14 @@ export function CatalogFilters({
         <span className="filters__title">الشركة</span>
         <select
           className="select"
-          value={selectedMakers[0] ?? ''}
-          onChange={(event) => {
-            if (selectedMakers.length > 0) {
-              onToggleMaker(selectedMakers[0]);
-            }
-            if (event.target.value) {
-              onToggleMaker(event.target.value);
-            }
-          }}
+          value={selectedMaker ?? ''}
+          onChange={(event) => onMakerChange(event.target.value || null)}
           aria-label="تصفية حسب الشركة"
         >
           <option value="">كل الشركات</option>
           {manufacturers.map((maker) => (
-            <option key={maker} value={maker}>
-              {maker}
+            <option key={maker.name} value={maker.name}>
+              {maker.name} ({maker.count})
             </option>
           ))}
         </select>
