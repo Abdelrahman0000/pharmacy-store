@@ -479,6 +479,29 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  if (method === 'GET' && path === '/orders/mine') {
+    send(res, 200, { data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 0 } });
+    return;
+  }
+
+  if (method === 'GET' && path.startsWith('/orders/mine/')) {
+    send(res, 404, { message: 'Order not found', error: 'Not Found', statusCode: 404 });
+    return;
+  }
+
+  if (path === '/notifications/unread-count') {
+    send(res, 200, { count: 0 });
+    return;
+  }
+
+  if (method === 'GET' && path === '/notifications') {
+    send(res, 200, {
+      data: [],
+      meta: { page: 1, limit: 20, total: 0, totalPages: 0, unreadCount: 0 },
+    });
+    return;
+  }
+
   if (path === '/orders' || path.startsWith('/orders/')) {
     send(res, 403, { message: 'You are not allowed to manage orders', error: 'Forbidden', statusCode: 403 });
     return;
