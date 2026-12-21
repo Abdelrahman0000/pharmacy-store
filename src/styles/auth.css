@@ -242,10 +242,8 @@
   position: relative;
   border-radius: var(--r-lg);
   padding: clamp(1.5rem, 3vw, 2.6rem);
-  background:
-    radial-gradient(circle at 88% 12%, rgba(22, 184, 176, 0.45) 0%, rgba(22, 184, 176, 0) 46%),
-    radial-gradient(circle at 12% 92%, rgba(8, 168, 120, 0.32) 0%, rgba(8, 168, 120, 0) 48%),
-    linear-gradient(160deg, #0d2547 0%, #123a6b 58%, #0a5f66 100%);
+  background: var(--solid-dark);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
   overflow: hidden;
   display: grid;

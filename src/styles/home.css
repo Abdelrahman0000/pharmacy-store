@@ -520,8 +520,7 @@
   block-size: 2.25rem;
   background: var(--green);
   color: #ffffff;
-  border-radius: var(--r-pill);
-  box-shadow: 0 6px 16px rgba(8, 168, 120, 0.28);
+  border-radius: var(--r-sm);
   opacity: 0;
   transform: translateY(4px);
   transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), background 0.2s var(--ease);

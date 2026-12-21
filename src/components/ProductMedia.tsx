@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { productImage, PLACEHOLDER_IMAGE, resolveForm } from "../lib/dosage";
+import { productImage, resolveForm } from "../lib/dosage";
 import { artVariant } from "../lib/variant";
 
 type ProductMediaProps = {
@@ -12,6 +12,15 @@ type ProductMediaProps = {
   seed?: number;
 };
 
+function monogram(name: string): string {
+  const words = name
+    .replace(/[\d٠-٩]+/g, " ")
+    .split(/\s+/)
+    .filter((word) => word.length > 0);
+  const letters = words.slice(0, 2).map((word) => Array.from(word)[0]);
+  return letters.join("");
+}
+
 export function ProductMedia({
   imageUrl,
   dosageForm,
@@ -21,17 +30,15 @@ export function ProductMedia({
   priority,
   seed,
 }: ProductMediaProps) {
-  const derivedSource = productImage(imageUrl, dosageForm);
-  const [override, setOverride] = useState<{ from: string; to: string } | null>(
-    null,
-  );
-  const source =
-    override && override.from === derivedSource ? override.to : derivedSource;
+  const source = productImage(imageUrl, dosageForm);
+  const form = resolveForm(dosageForm);
+  const mark = monogram(name);
+  const [failed, setFailed] = useState(false);
   const variant = seed === undefined ? null : artVariant(seed);
 
   return (
     <div
-      className={`product-media product-media--${ratio}${variant ? " product-media--art" : ""}${className ? ` ${className}` : ""}`}
+      className={`product-media product-media--${ratio}${variant ? " product-media--art" : ""}${failed ? " product-media--empty" : ""}${className ? ` ${className}` : ""}`}
       style={
         variant
           ? {
@@ -46,19 +53,25 @@ export function ProductMedia({
           : undefined
       }
     >
-      <img
-        src={source}
-        alt={name}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        onError={() => {
-          const formImage = resolveForm(dosageForm).image;
-          const next = source !== formImage ? formImage : PLACEHOLDER_IMAGE;
-          if (next !== source) {
-            setOverride({ from: derivedSource, to: next });
-          }
-        }}
-      />
+      {failed ? (
+        <div className="product-media__fallback">
+          <span className="product-media__monogram">{mark}</span>
+          <span className="product-media__form">{form.label}</span>
+        </div>
+      ) : (
+        <>
+          <img
+            src={source}
+            alt={name}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            onError={() => setFailed(true)}
+          />
+          <span className="product-media__mark" aria-hidden="true">
+            {mark}
+          </span>
+        </>
+      )}
     </div>
   );
 }
