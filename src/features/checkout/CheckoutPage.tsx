@@ -391,14 +391,22 @@ export function CheckoutPage() {
               disabled={
                 placeOrder.isPending ||
                 selectedAddress === null ||
-                activeService === null
+                activeService === null ||
+                view.hasUnpriced ||
+                view.pricesUnavailable
               }
               onClick={submitOrder}
             >
               {placeOrder.isPending ? "جارٍ تأكيد الطلب…" : "تأكيد الطلب"}
               <ArrowLeft size={16} strokeWidth={1.7} />
             </button>
-            {view.hasUnpriced ? (
+            {view.pricesUnavailable ? (
+              <p className="field__error">
+                تعذر تحميل أسعار المنتجات، فمينفعش نأكد الطلب دلوقتي. حدّث الصفحة
+                وحاول تاني.
+              </p>
+            ) : null}
+            {!view.pricesUnavailable && view.hasUnpriced ? (
               <p className="field__error">
                 بعض المنتجات بلا سعر في الفرع المحدد، لا يمكن إتمام الطلب بها.
               </p>

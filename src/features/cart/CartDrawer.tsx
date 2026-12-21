@@ -111,7 +111,11 @@ export function CartDrawer() {
             <footer className="drawer__foot">
               <div className="drawer__total">
                 <span>الإجمالي قبل التوصيل</span>
-                <Price value={view.subtotal} size="md" />
+                {view.pricesUnavailable || view.hasUnpriced ? (
+                  <span className="muted">غير متاح دلوقتي</span>
+                ) : (
+                  <Price value={view.subtotal} size="md" />
+                )}
               </div>
               <p className="small muted">تُحسب رسوم التوصيل بحسب المنطقة وخدمة التوصيل عند إتمام الطلب.</p>
               {isAuthenticated ? (

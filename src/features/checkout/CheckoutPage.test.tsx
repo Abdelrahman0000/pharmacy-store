@@ -21,29 +21,33 @@ vi.mock('../auth/AuthProvider', () => ({
   }),
 }));
 
+const cartView = {
+  branchId: 1,
+  branchName: 'Branch',
+  lines: [
+    {
+      lineId: 1,
+      productId: 1,
+      name: 'Paracetamol',
+      dosageForm: 'tablet',
+      image: '',
+      unitPrice: 10 as number | null,
+      quantity: 2,
+    },
+  ],
+  count: 2,
+  subtotal: 20,
+  hasUnpriced: false,
+  pricesUnavailable: false,
+  isLoading: false,
+};
+
 vi.mock('../cart/useCart', () => ({
   useCart: () => ({
-    view: {
-      branchId: 1,
-      branchName: 'Branch',
-      lines: [
-        {
-          lineId: 1,
-          productId: 1,
-          name: 'Paracetamol',
-          dosageForm: 'tablet',
-          image: '',
-          unitPrice: 10,
-          quantity: 2,
-        },
-      ],
-      count: 2,
-      subtotal: 20,
-      hasUnpriced: false,
-      isLoading: false,
-    },
+    view: cartView,
   }),
 }));
+
 
 vi.mock('../orders/orderArchive', () => ({ archiveOrder: vi.fn() }));
 
@@ -78,6 +82,8 @@ async function submitButton() {
 }
 
 beforeEach(() => {
+  cartView.hasUnpriced = false;
+  cartView.pricesUnavailable = false;
   sessionStorage.clear();
   addresses.mockResolvedValue([
     {
@@ -134,6 +140,17 @@ describe('CheckoutPage idempotency', () => {
     const secondKey = place.mock.calls[1][1];
 
     expect(secondKey).toBe(firstKey);
+  });
+
+  it('blocks the submit when a line has no price for the branch', async () => {
+    cartView.hasUnpriced = true;
+
+    renderPage();
+
+    const button = await screen.findByRole('button', { name: /تأكيد الطلب/ });
+
+    await waitFor(() => expect(button.hasAttribute('disabled')).toBe(true));
+    expect(place).not.toHaveBeenCalled();
   });
 
   it('clears the key after a successful checkout', async () => {
