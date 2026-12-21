@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cartApi } from "../../lib/endpoints";
+import { toApiError } from "../../lib/http";
 import { useCatalogue } from "../catalog/useCatalogue";
 import { useAuth } from "../auth/AuthProvider";
 import { useBranch } from "../branch/BranchProvider";
@@ -26,11 +27,17 @@ export type CartView = {
   isLoading: boolean;
 };
 
-export type AddResult = "added" | "need-auth" | "need-branch" | "unavailable";
+export type AddResult =
+  | "added"
+  | "need-auth"
+  | "need-branch"
+  | "need-delivery-branch"
+  | "unavailable"
+  | "branch-conflict";
 
 export function useCart() {
   const { isAuthenticated } = useAuth();
-  const { branchId: selectedBranchId } = useBranch();
+  const { branchId: selectedBranchId, orderableBranchIds } = useBranch();
   const catalogue = useCatalogue();
   const queryClient = useQueryClient();
 
@@ -126,13 +133,27 @@ export function useCart() {
       if (!branchId) {
         return "need-branch";
       }
+      if (!orderableBranchIds.includes(branchId)) {
+        return "need-delivery-branch";
+      }
       if (entry && !entry.offers.some((offer) => offer.branchId === branchId)) {
         return "unavailable";
       }
-      await addMutation.mutateAsync({ branchId, productId, quantity });
-      return "added";
+      try {
+        await addMutation.mutateAsync({ branchId, productId, quantity });
+        return "added";
+      } catch (error) {
+        const apiError = toApiError(error);
+        if (apiError.status === 409) {
+          return "branch-conflict";
+        }
+        if (apiError.status === 404 || apiError.status === 400) {
+          return "unavailable";
+        }
+        throw error;
+      }
     },
-    [catalogue, view.branchId, selectedBranchId, isAuthenticated, addMutation],
+    [catalogue, view.branchId, selectedBranchId, orderableBranchIds, isAuthenticated, addMutation],
   );
 
   const setQuantity = useCallback(

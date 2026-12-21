@@ -49,6 +49,16 @@ export function useAddToCart() {
           openBranchPrompt();
           return result;
         }
+        if (result === 'need-delivery-branch') {
+          notify('الفرع المحدد لا يقدم خدمة التوصيل، اختر فرعًا آخر لإتمام الطلب', 'error');
+          openBranchPrompt();
+          return result;
+        }
+        if (result === 'branch-conflict') {
+          notify('سلتك فيها منتجات من فرع آخر. امسح السلة أولًا ثم أضف من الفرع الجديد', 'error');
+          openCart();
+          return result;
+        }
         if (result === 'unavailable') {
           notify('هذا المنتج غير متاح في الفرع المحدد', 'error');
           return result;
