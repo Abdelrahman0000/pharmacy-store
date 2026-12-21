@@ -328,7 +328,7 @@ export function CatalogPage() {
               />
             ) : null}
 
-            {!isLoading && !isEmpty && searched.length === 0 ? (
+            {!isLoading && !isError && !isEmpty && searched.length === 0 ? (
               <EmptyState
                 eyebrow="لا نتائج"
                 title="لا يوجد منتج مطابق"

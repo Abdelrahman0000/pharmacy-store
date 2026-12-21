@@ -111,6 +111,45 @@ function priceFor(branchId, productId) {
   return row ? Number(row.sellingPrice) : null;
 }
 
+function orderSummary(order) {
+  const branch = branches.find((item) => item.id === order.branchId);
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    status: order.status,
+    service: order.service,
+    paymentStatus: order.paymentStatus,
+    subtotal: order.subtotal,
+    deliveryFee: order.deliveryFee,
+    totalAmount: order.totalAmount,
+    recipientName: order.recipientName,
+    recipientPhone: order.recipientPhone,
+    addressSnapshot: order.addressSnapshot,
+    estimatedMinMinutes: order.estimatedMinMinutes,
+    estimatedMaxMinutes: order.estimatedMaxMinutes,
+    customerNotes: order.customerNotes,
+    placedAt: order.placedAt,
+    prepareByAt: order.prepareByAt,
+    branch: { id: order.branchId, name: branch?.name ?? '' },
+    _count: { items: order.items.length },
+  };
+}
+
+function orderDetail(order) {
+  return {
+    ...orderSummary(order),
+    userId: order.userId,
+    discountAmount: order.discountAmount,
+    paymentMethod: order.paymentMethod,
+    scheduledStartAt: order.scheduledStartAt,
+    scheduledEndAt: order.scheduledEndAt,
+    prepareFromAt: order.prepareFromAt,
+    items: order.items,
+    events: order.events,
+    delivery: null,
+  };
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
   const path = url.pathname.replace(/\/$/, '') || '/';
@@ -476,6 +515,55 @@ const server = createServer(async (req, res) => {
     orders.push(order);
     cart.items = [];
     send(res, 201, order);
+    return;
+  }
+
+  if (method === 'GET' && path === '/orders/mine') {
+    const user = currentUser(req);
+    if (!user) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    const page = Math.max(1, Number(url.searchParams.get('page') ?? 1) || 1);
+    const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit') ?? 20) || 20));
+    const mine = orders
+      .filter((order) => order.userId === user.id)
+      .sort((a, b) => new Date(b.placedAt).getTime() - new Date(a.placedAt).getTime());
+    const total = mine.length;
+    const start = (page - 1) * limit;
+    send(res, 200, {
+      data: mine.slice(start, start + limit).map(orderSummary),
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    });
+    return;
+  }
+
+  if (method === 'GET' && path.startsWith('/orders/mine/')) {
+    const user = currentUser(req);
+    if (!user) {
+      send(res, 401, { message: 'Unauthorized', statusCode: 401 });
+      return;
+    }
+    const id = Number(path.split('/')[3]);
+    const order = orders.find((entry) => entry.id === id && entry.userId === user.id);
+    if (!order) {
+      send(res, 404, { message: 'Order not found', error: 'Not Found', statusCode: 404 });
+      return;
+    }
+    send(res, 200, orderDetail(order));
+    return;
+  }
+
+  if (path === '/notifications/unread-count') {
+    send(res, 200, { count: 0 });
+    return;
+  }
+
+  if (method === 'GET' && path === '/notifications') {
+    send(res, 200, {
+      data: [],
+      meta: { page: 1, limit: 20, total: 0, totalPages: 0, unreadCount: 0 },
+    });
     return;
   }
 

@@ -3,7 +3,8 @@ import { useCatalogue } from './useCatalogue';
 import { EmptyState } from '../../components/EmptyState';
 
 export function CategoriesPage() {
-  const { categories, isLoading } = useCatalogue();
+  const { categories, isLoading, isError, isEmpty, refetch } = useCatalogue();
+  const hasCategories = categories.length > 0;
 
   return (
     <div className="page">
@@ -23,27 +24,42 @@ export function CategoriesPage() {
 
         {isLoading ? <div className="skeleton" style={{ height: '18rem' }} /> : null}
 
-        {!isLoading && categories.length === 0 ? (
+        {!isLoading && isError ? (
+          <div className="notice" role="alert">
+            <span>تعذر تحميل الأقسام من الخادم. اتأكد من الاتصال وحاول تاني.</span>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() => refetch()}
+            >
+              إعادة المحاولة
+            </button>
+          </div>
+        ) : null}
+
+        {!isLoading && !isError && (isEmpty || !hasCategories) ? (
           <EmptyState title="لا أقسام بعد" body="تظهر الأقسام تلقائيًا مع أول منتج يُضاف إلى الكتالوج." />
         ) : null}
 
-        <div className="categories__grid">
-          {categories.map((category, index) => (
-            <Link
-              key={category.key}
-              to={`/categories/${category.key}`}
-              className={`category-tile category-tile--${(index % 6) + 1}`}
-            >
-              <div className="category-tile__media">
-                <img src={category.image} alt="" loading="lazy" decoding="async" />
-              </div>
-              <div className="category-tile__body">
-                <span className="category-tile__label">{category.label}</span>
-                <span className="category-tile__count">{category.count} منتج</span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        {!isError && hasCategories ? (
+          <div className="categories__grid">
+            {categories.map((category, index) => (
+              <Link
+                key={category.key}
+                to={`/categories/${category.key}`}
+                className={`category-tile category-tile--${(index % 6) + 1}`}
+              >
+                <div className="category-tile__media">
+                  <img src={category.image} alt="" loading="lazy" decoding="async" />
+                </div>
+                <div className="category-tile__body">
+                  <span className="category-tile__label">{category.label}</span>
+                  <span className="category-tile__count">{category.count} منتج</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );

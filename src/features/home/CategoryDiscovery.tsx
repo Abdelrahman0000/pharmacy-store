@@ -16,7 +16,7 @@ function countLabel(count: number): string {
 }
 
 export function CategoryDiscovery() {
-  const { categories, isLoading } = useCatalogue();
+  const { categories, isLoading, isError, isEmpty, refetch } = useCatalogue();
   const visible = categories.slice(0, 6);
 
   return (
@@ -45,7 +45,20 @@ export function CategoryDiscovery() {
           </div>
         ) : null}
 
-        {!isLoading && visible.length === 0 ? (
+        {!isLoading && isError ? (
+          <div className="notice" role="alert">
+            <span>تعذر تحميل الأقسام من الخادم. اتأكد من الاتصال وحاول تاني.</span>
+            <button
+              type="button"
+              className="btn btn--ghost btn--sm"
+              onClick={() => refetch()}
+            >
+              إعادة المحاولة
+            </button>
+          </div>
+        ) : null}
+
+        {!isLoading && !isError && (isEmpty || visible.length === 0) ? (
           <div className="categories__empty">
             <p>
               لم تُضف منتجات إلى الكتالوج بعد. تظهر الأقسام تلقائيًا مع أول منتج
@@ -54,6 +67,7 @@ export function CategoryDiscovery() {
           </div>
         ) : null}
 
+        {!isError && visible.length > 0 ? (
         <div className="categories__grid">
           {visible.map((category, index) => (
             <Link
@@ -80,6 +94,7 @@ export function CategoryDiscovery() {
             </Link>
           ))}
         </div>
+        ) : null}
       </div>
     </section>
   );

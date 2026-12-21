@@ -63,28 +63,40 @@ customer receives `403`.
 
 ## 2. State of the deployed database
 
-The deployed API answers `200` for every public catalogue route but returns
-empty arrays: `GET /products`, `GET /branches`, `GET /delivery/zones` and
-`GET /branch-products` all return `[]`. The storefront therefore renders its
-empty states against production until products, branches and delivery zones are
-created from the pharmacy dashboard.
+Verified against the deployed API through the storefront's own `/api` rewrite
+(December 2026):
 
-## 3. CORS
+| Route | Rows |
+| --- | --- |
+| `GET /products` | 14 |
+| `GET /branches` | 3 |
+| `GET /branch-products` | 42 |
+| `GET /delivery/zones` | 4 |
+| `GET /delivery/branch-zone-rates` | 6 |
 
-The API does not enable CORS: `OPTIONS /products` returns `404` and no
-`Access-Control-Allow-Origin` header is sent. A browser on any other origin
-cannot call it directly.
+So production is populated: real products, three branches, per-branch pricing
+and delivery zones with per-branch service rates. The storefront renders live
+data on the homepage, catalogue, offers, product pages and checkout. Nothing on
+the deployed site reads from the demo preview server.
 
-Mitigations already in the project:
+## 3. CORS — resolved by same-origin routing
 
-- `vite.config.ts` proxies `/api` to a target during development.
-- The client reads `VITE_API_BASE_URL`; when unset it uses `/api`.
+The API still sends no CORS headers (`OPTIONS /products` returns `404`), so a
+browser cannot call `https://pharmacy-backend-lake.vercel.app` directly from
+another origin.
 
-For a deployed storefront, one of these is required:
+That is not a production problem any more, because the storefront never calls the
+API host from the browser:
 
-1. Add CORS on the backend (`app.enableCors({ origin: FRONTEND_URL })`), or
-2. Serve the storefront behind a same-origin rewrite (for example a Vercel
-   `rewrites` rule from `/api/*` to the API host).
+- `vercel.json` rewrites `/api/:path*` to the backend host, so every request from
+  the deployed site is same-origin and needs no preflight.
+- `VITE_API_BASE_URL` is unset in production and `src/lib/http.ts` falls back to
+  the relative base `/api`.
+- In development, `vite.config.ts` proxies `/api` to `VITE_DEV_API_TARGET` and
+  strips the prefix, so the same client code works locally.
+
+Nothing in the client hardcodes the API host, so enabling CORS on the backend is
+optional, not required.
 
 ## 4. Gaps the UI works around
 
@@ -103,32 +115,48 @@ For a deployed storefront, one of these is required:
 | Login is blocked until the email is verified, and there is no resend-verification endpoint | Registration ends on a "check your email" screen; the verify screen consumes `?token=` from the link. |
 | Only `CASH_ON_DELIVERY` exists | Checkout states cash on delivery and does not offer cards. |
 | Checkout preselects an address and a service | The address marked `isPrimary` (or the first saved address) and the cheapest available service for that zone are selected on load, and the selected cards are highlighted with `aria-pressed`. The user can change either; nothing is submitted without an explicit «تأكيد الطلب». |
-| Hero visual has no dedicated photograph | The API ships no imagery and the repo holds no pharmacy photograph that is not a skincare still life, so the hero composes three existing catalogue illustrations. Replacing it needs a real image asset, not a code change. |
+| The API ships no imagery at all | Product photography does not exist in the data, so products render one placeholder and categories render the fixed dosage-form illustrations. The hero and the delivery campaign use brand renders made for this project. All of it is replaceable by swapping files in `public/media` (see `ASSETS.md`); no image is invented per product and no packaging brand is fabricated. |
 | Delivery estimates exist only per branch/zone/service rate | The delivery section shows real fees and windows from `branch-zone-rates`, and never shows an estimate for an address the user has not chosen. |
 
 ## 5. Local preview server
 
-`preview/api.mjs` is a small Node server that mirrors the shapes above with
-demo data, so the interface can be reviewed while the deployed database is
-empty. It is development tooling only:
+`preview/api.mjs` is a small Node server with fictional demo data. It exists for
+local development and for exercising the UI in isolation, not as a stand-in for
+production:
 
-- It is not imported by the app and is not part of the production bundle.
-- Its data (products, prices, branches, zones, the demo account) is fictional.
-- It answers `/orders` with `403`, exactly like the real API does for a
-  customer, so the storefront never depends on data the real API would refuse.
+- Production runs on the real backend and its own database, which is populated
+  (section 2). The deployed storefront never calls the preview server, and the
+  preview server is not part of the production bundle or the deployment.
+- Its data (products, prices, branches, zones, the demo account, orders created
+  through its checkout) is fictional and lives in memory only.
+- It mirrors the customer-facing shapes: `/orders/mine` returns only the signed-in
+  user's orders with `page`/`limit` pagination and `{ data, meta }`, and
+  `/orders/mine/:id` returns the full order for its owner and `404` for anyone
+  else. Staff routes such as `/orders` answer `403` exactly like the real API
+  does for a customer, so the storefront never depends on data the real API
+  would refuse.
 
 Run it with `npm run api` (port 4000) and the app with `npm run dev`.
 
 ## 6. Verification performed
 
-- `tsc --noEmit` clean, production build clean.
-- Storefront flows exercised against the preview server: catalogue, product,
-  add to cart (with branch selection), guest cart → sign-in sync, cart,
-  checkout with address and delivery service, order creation, confirmation.
-- No horizontal overflow at 360, 390 and 1440 on `/`, `/products`,
-  `/product/:id`, `/cart`, `/checkout`, `/login`, `/categories`.
-- Design v2 pass: every home section, the catalogue sidebar and drawer, product
-  detail, cart, checkout, account and the footer were rendered at 1440, 390 and
-  360 and inspected as screenshots; no missing images and no horizontal
-  overflow.
+- `tsc --noEmit` clean, `eslint src` clean, production build clean.
+- Production API checked through the storefront's own `/api` rewrite: 14
+  products, 3 branches, 42 branch-product rows, 4 delivery zones, 6 branch-zone
+  rates.
+- Catalogue failure handling verified by forcing the API to fail: the homepage
+  category strip, `/categories` and `/categories/:key` each show an error notice
+  with «إعادة المحاولة» and never the empty-catalogue copy. An unknown category
+  key shows a separate "category does not exist" state with a link back to
+  `/categories`.
+- Routes exercised: `/`, `/products`, `/product/:id`, `/categories`,
+  `/categories/:key`, `/search`, `/offers`, `/cart`, `/checkout`,
+  `/order-confirmation`, `/orders`, `/orders/:id`, `/account`,
+  `/account/addresses`, `/login`, `/register`, `/verify-email`,
+  `/forgot-password`, `/reset-password`, `/about`.
+- Responsive check at 1440, 1280, 1024, 768, 390 and 360: no horizontal
+  overflow, no broken images, RTL alignment intact, header and mobile drawer
+  correct, product grid and filters usable, checkout selection states visible.
+- Mobile navigation: the drawer covers the full viewport height at 390, 365 and
+  360, body scroll is locked while it is open, and Escape closes it.
 - No console errors on the pages above.

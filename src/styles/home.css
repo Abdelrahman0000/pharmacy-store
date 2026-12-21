@@ -642,9 +642,7 @@
 
 .campaign__figure img {
   inline-size: min(100%, 24rem);
-  border-radius: 0;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 
 .delivery__hint {
