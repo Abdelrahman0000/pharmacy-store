@@ -2901,7 +2901,9 @@
     max-block-size: calc(100vh - 7rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0;
+    padding-block: 0;
+    padding-inline-end: 0.85rem;
+    scrollbar-gutter: stable;
     border: 0;
     background: transparent;
     box-shadow: none;
@@ -3125,7 +3127,7 @@
 .catalog__filters-panel,
 .filter-panel {
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: var(--ink-300) transparent;
 }
 
 .catalog__filters-panel::-webkit-scrollbar,
@@ -3142,7 +3144,7 @@
 .catalog__filters-panel::-webkit-scrollbar-thumb,
 .filter-panel::-webkit-scrollbar-thumb {
   border-radius: var(--r-pill);
-  background: var(--border);
+  background: var(--ink-300);
 }
 
 .catalog__filters-panel::-webkit-scrollbar-thumb:hover,
@@ -3170,18 +3172,11 @@
   border: 1px solid var(--border);
 }
 
-.product-media--photo {
-  padding: clamp(0.5rem, 1.1vw, 0.85rem);
-}
-
 .product-media--photo img {
   inline-size: 100%;
   block-size: 100%;
   object-fit: contain;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  padding: 6%;
+  padding: 7%;
 }
 
 .product-media__fallback {
