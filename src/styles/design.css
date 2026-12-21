@@ -3054,3 +3054,13 @@
     display: none;
   }
 }
+
+@media (min-width: 1001px) {
+  .catalog--panel-closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog--panel-closed .catalog__filters {
+    display: none;
+  }
+}
