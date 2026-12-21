@@ -12,6 +12,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/Cairo-600-normal-arabic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Cairo-400-normal-arabic.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('pharmora-theme');
+          var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (dark) document.documentElement.dataset.theme = 'dark';
+        } catch (error) {
+          return;
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

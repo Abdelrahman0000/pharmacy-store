@@ -1,3 +1,20 @@
+export type ProductCategory = {
+  id: number;
+  key: string;
+  nameAr: string;
+  nameEn: string;
+  imageUrl: string | null;
+  sortOrder: number;
+};
+
+export type Category = ProductCategory & {
+  description: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  productCount?: number;
+};
+
 export type Product = {
   id: number;
   name: string;
@@ -11,6 +28,54 @@ export type Product = {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  categories: ProductCategory[];
+};
+
+export type ProductOffer = {
+  branchProductId: number;
+  branchId: number;
+  branchName: string;
+  price: string;
+};
+
+export type FilteredProduct = Product & {
+  offers: ProductOffer[];
+  minPrice: string | null;
+  maxPrice: string | null;
+  effectivePrice: string | null;
+};
+
+export type ProductFilterSort = "newest" | "price-asc" | "price-desc" | "name";
+
+export type ProductFilterParams = {
+  q?: string;
+  category?: string;
+  manufacturer?: string;
+  prescription?: "true" | "false";
+  availability?: "inBranch" | "anywhere";
+  branchId?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  sort?: ProductFilterSort;
+  page?: number;
+  limit?: number;
+};
+
+export type ProductFilterFacetCategory = {
+  key: string;
+  nameAr: string;
+  nameEn: string;
+  count: number;
+};
+
+export type ProductFilterResponse = {
+  data: FilteredProduct[];
+  meta: { page: number; limit: number; total: number; totalPages: number };
+  facets: {
+    categories: ProductFilterFacetCategory[];
+    manufacturers: { name: string; count: number }[];
+    price: { min: number | null; max: number | null };
+  };
 };
 
 export type Branch = {

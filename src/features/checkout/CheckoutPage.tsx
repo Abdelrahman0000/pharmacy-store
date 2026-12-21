@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ArrowLeft, Plus } from "lucide-react";
@@ -10,6 +10,12 @@ import { Price } from "../../components/Price";
 import { EmptyState } from "../../components/EmptyState";
 import { AddressForm } from "./AddressForm";
 import { archiveOrder } from "../orders/orderArchive";
+import {
+  checkoutFingerprint as checkoutFingerprintOf,
+  checkoutKeyFor,
+  clearCheckoutKey,
+  isIdempotencyConflict,
+} from "./idempotency";
 import {
   checkoutFailure,
   type CheckoutFailure,
@@ -74,6 +80,9 @@ export function CheckoutPage() {
       { fee: number; window: string | null }
     >();
     for (const rate of rates) {
+      if (rate.service === "SCHEDULED" || rate.service === "SUPER_EXPRESS") {
+        continue;
+      }
       const fee = Number(rate.fee);
       const current = map.get(rate.service);
       if (!current || fee < current.fee) {
@@ -98,32 +107,51 @@ export function CheckoutPage() {
   const fee = selectedService?.fee ?? 0;
   const total = view.subtotal + fee;
 
+  const submittingRef = useRef(false);
+
   const placeOrder = useMutation({
     mutationFn: async () => {
       setFailure(null);
       if (!selectedAddress || !activeService) {
         throw new Error("أكمل بيانات العنوان والتوصيل أولًا");
       }
+      const payload = {
+        addressId: selectedAddress.id,
+        service: activeService,
+        recipientName: recipientNameValue.trim(),
+        recipientPhone: recipientPhoneValue.trim(),
+        customerNotes: notes.trim() || undefined,
+      };
       return checkoutApi.place(
-        {
-          addressId: selectedAddress.id,
-          service: activeService,
-          recipientName: recipientNameValue.trim(),
-          recipientPhone: recipientPhoneValue.trim(),
-          customerNotes: notes.trim() || undefined,
-        },
-        crypto.randomUUID(),
+        payload,
+        checkoutKeyFor(checkoutFingerprintOf(payload)),
       );
     },
     onSuccess: async (order) => {
+      clearCheckoutKey();
       archiveOrder(order);
       await queryClient.invalidateQueries({ queryKey: ["cart"] });
       navigate(`/order-confirmation?order=${order.id}`, { replace: true });
     },
     onError: (error) => {
+      if (isIdempotencyConflict(error)) {
+        clearCheckoutKey();
+      }
       setFailure(checkoutFailure(error));
     },
   });
+
+  const submitOrder = () => {
+    if (submittingRef.current) {
+      return;
+    }
+    submittingRef.current = true;
+    placeOrder.mutate(undefined, {
+      onSettled: () => {
+        submittingRef.current = false;
+      },
+    });
+  };
 
   if (view.lines.length === 0) {
     return (
@@ -363,14 +391,22 @@ export function CheckoutPage() {
               disabled={
                 placeOrder.isPending ||
                 selectedAddress === null ||
-                activeService === null
+                activeService === null ||
+                view.hasUnpriced ||
+                view.pricesUnavailable
               }
-              onClick={() => placeOrder.mutate()}
+              onClick={submitOrder}
             >
               {placeOrder.isPending ? "جارٍ تأكيد الطلب…" : "تأكيد الطلب"}
               <ArrowLeft size={16} strokeWidth={1.7} />
             </button>
-            {view.hasUnpriced ? (
+            {view.pricesUnavailable ? (
+              <p className="field__error">
+                تعذر تحميل أسعار المنتجات، فمينفعش نأكد الطلب دلوقتي. حدّث الصفحة
+                وحاول تاني.
+              </p>
+            ) : null}
+            {!view.pricesUnavailable && view.hasUnpriced ? (
               <p className="field__error">
                 بعض المنتجات بلا سعر في الفرع المحدد، لا يمكن إتمام الطلب بها.
               </p>

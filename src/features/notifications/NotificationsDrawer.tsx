@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useUi } from "../ui/UiProvider";
+import { usePresence } from "../ui/usePresence";
 import { useAuth } from "../auth/AuthProvider";
 import {
   useMarkAllNotificationsRead,
@@ -25,6 +26,7 @@ import { formatDateTime } from "../../lib/format";
 
 export function NotificationsDrawer() {
   const { notificationsOpen, closeNotifications } = useUi();
+  const { mounted, state } = usePresence(notificationsOpen);
   const { isAuthenticated } = useAuth();
   const feed = useNotificationFeed(notificationsOpen);
   const markRead = useMarkNotificationRead();
@@ -47,7 +49,7 @@ export function NotificationsDrawer() {
     };
   }, [notificationsOpen, closeNotifications]);
 
-  if (!notificationsOpen) {
+  if (!mounted) {
     return null;
   }
 
@@ -67,7 +69,7 @@ export function NotificationsDrawer() {
 
   return (
     <div
-      className="drawer"
+      className={`drawer drawer--${state}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="notifications-title"

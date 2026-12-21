@@ -28,8 +28,9 @@ export function CategoryDiscovery() {
             <h2 id="categories-title">تصفح الأقسام</h2>
           </div>
           <p className="categories__intro">
-            كل قسم يجمع شكلًا دوائيًا واحدًا من كتالوج Pharmora، لتوصل إلى ما
-            تحتاجه بخطوة واحدة.
+            كل قسم يجمع منتجات Pharmora حسب الاستخدام — من المسكنات وخوافض
+            الحرارة إلى العناية بالبشرة والمستلزمات الطبية — لتوصل إلى ما تحتاجه
+            بخطوة واحدة.
           </p>
           <Link to="/categories" className="link categories__all">
             عرض جميع الأقسام

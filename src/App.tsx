@@ -24,6 +24,8 @@ import { ForgotPasswordPage } from "./features/auth/ForgotPasswordPage";
 import { ResetPasswordPage } from "./features/auth/ResetPasswordPage";
 import { OffersPage } from "./features/catalog/OffersPage";
 import { AboutPage } from "./features/home/AboutPage";
+import { ContactPage } from "./features/home/ContactPage";
+import { BranchesPage } from "./features/home/BranchesPage";
 import { NotFoundPage } from "./features/home/NotFoundPage";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { useAuth } from "./features/auth/AuthProvider";
@@ -66,6 +68,8 @@ export function App() {
             <Route path="/product/:id" element={<ProductPage />} />
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/branches" element={<BranchesPage />} />
             <Route path="/cart" element={<CartPage />} />
             <Route
               path="/checkout"

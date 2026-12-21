@@ -41,6 +41,35 @@ const rates = branchZoneRates.map(([branchId, zoneId, service, fee, minMinutes, 
   zone: zones.find((zone) => zone.id === zoneId),
 }));
 
+const categories = [
+  {
+    id: 1,
+    key: 'pain',
+    nameAr: 'مسكنات',
+    nameEn: 'Pain relief',
+    description: null,
+    imageUrl: null,
+    sortOrder: 1,
+    isActive: true,
+    createdAt: '2026-12-21T09:00:00.000Z',
+    updatedAt: '2026-12-21T09:00:00.000Z',
+    productCount: 0,
+  },
+  {
+    id: 2,
+    key: 'daily-care',
+    nameAr: 'عناية يومية',
+    nameEn: 'Daily care',
+    description: null,
+    imageUrl: null,
+    sortOrder: 2,
+    isActive: true,
+    createdAt: '2026-12-21T09:00:00.000Z',
+    updatedAt: '2026-12-21T09:00:00.000Z',
+    productCount: 0,
+  },
+];
+
 function send(res, status, body) {
   const payload = JSON.stringify(body ?? null);
   res.writeHead(status, {
@@ -165,15 +194,147 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  if (method === 'GET' && path === '/categories') {
+    send(res, 200, categories);
+    return;
+  }
+
+  if (method === 'GET' && path.startsWith('/categories/')) {
+    const key = path.split('/')[2];
+    const category = categories.find((item) => item.key === key);
+    send(res, 200, category ?? { message: `Category ${key} not found`, statusCode: 404 });
+    return;
+  }
+
   if (method === 'GET' && path === '/products') {
-    send(res, 200, products);
+    send(res, 200, products.map((product) => ({ ...product, categories: product.categories ?? [] })));
+    return;
+  }
+
+  if (method === 'GET' && path === '/products/filter') {
+    const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
+    const categoryKeys = (url.searchParams.get('category') ?? '').split(',').filter(Boolean);
+    const manufacturer = url.searchParams.get('manufacturer') ?? '';
+    const prescription = url.searchParams.get('prescription');
+    const availability = url.searchParams.get('availability') ?? 'anywhere';
+    const branchId = Number(url.searchParams.get('branchId') ?? 0) || null;
+    const minPrice = Number(url.searchParams.get('minPrice') ?? '') || null;
+    const maxPrice = Number(url.searchParams.get('maxPrice') ?? '') || null;
+    const sort = url.searchParams.get('sort') ?? 'newest';
+    const page = Math.max(1, Number(url.searchParams.get('page') ?? 1) || 1);
+    const limit = Math.min(60, Math.max(1, Number(url.searchParams.get('limit') ?? 24) || 24));
+
+    const withOffers = products.map((product) => {
+      const offers = branchProducts
+        .filter((row) => row.productId === product.id)
+        .map((row) => ({
+          branchProductId: row.id,
+          branchId: row.branchId,
+          branchName: row.branch.name,
+          price: Number(row.sellingPrice),
+        }));
+      const prices = offers.map((offer) => offer.price);
+      const effective = branchId ? prices.length && priceFor(branchId, product.id) : null;
+      return {
+        ...product,
+        categories: product.categories ?? [],
+        offers,
+        minPrice: prices.length ? Math.min(...prices).toFixed(2) : null,
+        maxPrice: prices.length ? Math.max(...prices).toFixed(2) : null,
+        effectivePrice: effective === null ? null : Number(effective).toFixed(2),
+      };
+    });
+
+    let list = withOffers;
+    if (q) {
+      list = list.filter((item) =>
+        [item.name, item.activeIngredient, item.manufacturer, item.barcode ?? '']
+          .join(' ')
+          .toLowerCase()
+          .includes(q),
+      );
+    }
+    if (categoryKeys.length > 0) {
+      list = list.filter((item) => item.categories.some((category) => categoryKeys.includes(category.key)));
+    }
+    if (manufacturer) {
+      list = list.filter((item) => item.manufacturer === manufacturer);
+    }
+    if (minPrice !== null || maxPrice !== null) {
+      list = list.filter((item) => {
+        const price = Number(item.effectivePrice ?? item.minPrice);
+        if (!Number.isFinite(price)) {
+          return false;
+        }
+        return (minPrice === null || price >= minPrice) && (maxPrice === null || price <= maxPrice);
+      });
+    }
+    if (prescription === 'true') {
+      list = list.filter((item) => item.requiresPrescription);
+    }
+    if (prescription === 'false') {
+      list = list.filter((item) => !item.requiresPrescription);
+    }
+    if (availability === 'inBranch' && branchId) {
+      list = list.filter((item) => item.effectivePrice !== null);
+    }
+
+    if (sort === 'price-asc' || sort === 'price-desc') {
+      const direction = sort === 'price-asc' ? 1 : -1;
+      list = [...list].sort((a, b) => {
+        const left = Number(a.effectivePrice ?? a.minPrice ?? 0);
+        const right = Number(b.effectivePrice ?? b.minPrice ?? 0);
+        return (left - right) * direction;
+      });
+    } else if (sort === 'name') {
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+    }
+
+    const total = list.length;
+    const start = (page - 1) * limit;
+    const priceValues = list
+      .map((item) => Number(item.effectivePrice ?? item.minPrice))
+      .filter((value) => Number.isFinite(value) && value > 0);
+    const manufacturerCounts = new Map();
+    for (const item of list) {
+      manufacturerCounts.set(item.manufacturer, (manufacturerCounts.get(item.manufacturer) ?? 0) + 1);
+    }
+    const categoryCounts = new Map();
+    for (const item of list) {
+      for (const category of item.categories) {
+        categoryCounts.set(category.key, (categoryCounts.get(category.key) ?? 0) + 1);
+      }
+    }
+
+    send(res, 200, {
+      data: list.slice(start, start + limit),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      facets: {
+        categories: categories
+          .filter((category) => categoryCounts.has(category.key))
+          .map((category) => ({
+            key: category.key,
+            nameAr: category.nameAr,
+            nameEn: category.nameEn,
+            count: categoryCounts.get(category.key),
+          })),
+        manufacturers: [...manufacturerCounts.entries()]
+          .map(([name, count]) => ({ name, count }))
+          .sort((a, b) => a.name.localeCompare(b.name, 'ar')),
+        price: {
+          min: priceValues.length ? Math.min(...priceValues) : null,
+          max: priceValues.length ? Math.max(...priceValues) : null,
+        },
+      },
+    });
     return;
   }
 
   if (method === 'GET' && path.startsWith('/products/')) {
     const id = Number(path.split('/')[2]);
     const product = products.find((item) => item.id === id);
-    send(res, product ? 200 : 404, product ?? { message: `Product with ID ${id} not found`, statusCode: 404 });
+    const payload = product ? { ...product, categories: product.categories ?? [] } : null;
+    send(res, payload ? 200 : 404, payload ?? { message: `Product with ID ${id} not found`, statusCode: 404 });
     return;
   }
 

@@ -8,6 +8,8 @@ const NO_BRANCHES: Branch[] = [];
 
 type BranchContextValue = {
   branches: Branch[];
+  orderableBranches: Branch[];
+  orderableBranchIds: number[];
   branchId: number | null;
   branch: Branch | null;
   isLoading: boolean;
@@ -42,8 +44,13 @@ export function BranchProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<BranchContextValue>(() => {
     const branch = branches.find((item) => item.id === validBranchId) ?? null;
+    const orderableBranches = branches.filter(
+      (item) => item.deliveryEnabled && item.isActive !== false,
+    );
     return {
       branches,
+      orderableBranches,
+      orderableBranchIds: orderableBranches.map((item) => item.id),
       branchId: validBranchId,
       branch,
       isLoading: branchesQuery.isLoading,

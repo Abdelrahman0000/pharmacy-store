@@ -8,7 +8,7 @@ import { useBranch } from "../branch/BranchProvider";
 
 export function OrderPage() {
   const { id } = useParams<{ id: string }>();
-  const { order, isLoading } = useMyOrder(Number(id));
+  const { order, isLoading, source } = useMyOrder(Number(id));
   const { branches } = useBranch();
   const orderBranch = order
     ? branches.find((branch) => branch.id === order.branchId) ?? null
@@ -57,6 +57,13 @@ export function OrderPage() {
             {order.orderNumber}
           </span>
         </nav>
+
+        {source === "local" ? (
+          <p className="notice" role="status">
+            بتشوف نسخة محفوظة على الجهاز ده من الطلب، لأن الحالة الحالية مش
+            متاحة من الخادم دلوقتي. حدّث الصفحة عشان تشوف آخر حالة.
+          </p>
+        ) : null}
 
         <header className="page-head">
           <h1>طلب {order.orderNumber}</h1>

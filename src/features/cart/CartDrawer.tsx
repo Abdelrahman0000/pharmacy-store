@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, X } from 'lucide-react';
+import { usePresence } from '../ui/usePresence';
 import { useUi } from '../ui/UiProvider';
 import { useCart } from './useCart';
 import { useBranch } from '../branch/BranchProvider';
@@ -8,9 +9,11 @@ import { useAuth } from '../auth/AuthProvider';
 import { QuantityStepper } from '../../components/QuantityStepper';
 import { Price } from '../../components/Price';
 import { ProductMedia } from '../../components/ProductMedia';
+import { productPhotoById } from '../../lib/productPhoto';
 
 export function CartDrawer() {
   const { cartOpen, closeCart } = useUi();
+  const { mounted, state } = usePresence(cartOpen);
   const { view, setQuantity, remove } = useCart();
   const { branches } = useBranch();
   const { isAuthenticated } = useAuth();
@@ -34,12 +37,12 @@ export function CartDrawer() {
     };
   }, [cartOpen, closeCart]);
 
-  if (!cartOpen) {
+  if (!mounted) {
     return null;
   }
 
   return (
-    <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div className={`drawer drawer--${state}`} role="dialog" aria-modal="true" aria-labelledby="cart-title">
       <button type="button" className="drawer__scrim" aria-label="إغلاق السلة" onClick={closeCart} />
       <aside className="drawer__panel">
         <header className="drawer__head">
@@ -72,7 +75,7 @@ export function CartDrawer() {
               {view.lines.map((line) => (
                 <li key={line.productId} className="cart-line">
                   <ProductMedia
-                    imageUrl={null}
+                    imageUrl={productPhotoById(line.productId)}
                     dosageForm={line.dosageForm}
                     name={line.name}
                     ratio="square"
@@ -108,7 +111,11 @@ export function CartDrawer() {
             <footer className="drawer__foot">
               <div className="drawer__total">
                 <span>الإجمالي قبل التوصيل</span>
-                <Price value={view.subtotal} size="md" />
+                {view.pricesUnavailable || view.hasUnpriced ? (
+                  <span className="muted">غير متاح دلوقتي</span>
+                ) : (
+                  <Price value={view.subtotal} size="md" />
+                )}
               </div>
               <p className="small muted">تُحسب رسوم التوصيل بحسب المنطقة وخدمة التوصيل عند إتمام الطلب.</p>
               {isAuthenticated ? (

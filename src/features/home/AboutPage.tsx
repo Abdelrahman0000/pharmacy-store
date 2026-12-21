@@ -1,64 +1,96 @@
-import { Link } from 'react-router-dom';
-import { useBranch } from '../branch/BranchProvider';
+import { useBranch } from "../branch/BranchProvider";
+import { ContentPage, type ContentBlock } from "./ContentPage";
 
 export function AboutPage() {
   const { branches } = useBranch();
   const active = branches.filter((branch) => branch.isActive);
 
+  const blocks: ContentBlock[] = [
+    {
+      id: "who",
+      eyebrow: "مين إحنا",
+      title: "سلسلة صيدليات تحت علامة واحدة",
+      body: [
+        "Pharmora صيدلية سلسلة فروع، مش مخزن واحد. الكتالوج مشترك بين الفروع، لكن كل فرع بيحدد سعره وتوافره بنفسه، لأن كل فرع بيخدم منطقة مختلفة وبيتعامل مع مخزون مختلف.",
+        "الواجهة اللي بتشوفها مبنية على نفس النظام اللي الفروع بتشتغل بيه، فالسعر والتوافر اللي بيظهروا هنا هما اللي هيوصلك فعلاً.",
+      ],
+      image: "/media/hero-products.webp",
+      alt: "منتجات Pharmora برندر ثلاثي الأبعاد",
+    },
+    {
+      id: "idea",
+      eyebrow: "الفكرة",
+      title: "تعرف احتياجك، تختار فرعك، وتشوف السعر الحقيقي",
+      body: [
+        "الفكرة بسيطة: تعرف احتياجك، تختار فرعك، وتشوف السعر الحقيقي والتوافر قبل ما تطلب. مفيش أسعار مقدّرة ولا توافر مفترض.",
+        "عشان كده أول حاجة بتتسأل عنها هي الفرع. بعدها كل رقم في الصفحة بيبقى رقم فرعك، وكل منتج بيقولك متوفر ولا لأ عنده.",
+      ],
+      image: "/media/3d/cat-medicines.webp",
+      alt: "رسم توضيحي لشكل دواء أقراص من كتالوج Pharmora",
+    },
+    {
+      id: "system",
+      eyebrow: "اللي وراء النظام",
+      title: "دفعات وتواريخ انتهاء ومخزون لكل فرع",
+      body: [
+        "وراء الواجهة نظام بيدير الدفعات وتواريخ الانتهاء ومخزون كل فرع، وبيحجز الكمية عند الطلب عشان آخر شريط مايتباعش مرتين.",
+        "ولأن المخزون لكل فرع، منتج ممكن يكون متاح في فرع ومش متاح في فرع تاني — والواجهة بتقولك ده صريح بدل ما تخبّيه.",
+      ],
+      image: "/media/about-system.webp",
+      alt: "رندر ثلاثي الأبعاد لصناديق تخزين دواء وعبوات",
+      points: [
+        { icon: "package", text: "حجز الكمية عند تأكيد الطلب" },
+        { icon: "shield", text: "تواريخ انتهاء ودفعات مسجّلة لكل صنف" },
+      ],
+    },
+    {
+      id: "why",
+      eyebrow: "المزايا",
+      title: "أسعار فروع واضحة، وتوصيل داخل نطاق التغطية",
+      body: [
+        "السعر بيختلف بين الفروع، فبنعرض فروق الأسعار الحقيقية بدل خصومات مُعلنة. ولو منتج مالوش سعر في فرع، الواجهة بتقول إنه غير متاح بدل ما تفترض رقم.",
+        "التوصيل بيتحسب من منطقة عنوانك وخدمة الفرع، والدفع نقدًا عند الاستلام.",
+      ],
+      image: "/media/campaign-scooter.webp",
+      alt: "سكوتر توصيل أخضر بصندوق طبي أبيض",
+      points: [
+        { icon: "truck", text: "خدمة توصيل بحسب المنطقة والفرع" },
+        { icon: "shield", text: "دفع نقدي عند الاستلام" },
+      ],
+    },
+    {
+      id: "branches",
+      eyebrow: "الفروع",
+      title: active.length > 0 ? `${active.length} فروع منشورة على النظام` : "الفروع تُنشر من إدارة الصيدلية",
+      body: ["كل فرع بيظهر بعنوانه، والكتالوج والأسعار اللي بتشوفهم بيتحددوا من الفرع اللي تختاره إنت."],
+      image: "/media/about-branch.webp",
+      alt: "رندر ثلاثي الأبعاد لواجهة فرع صيدلية",
+      extra:
+        active.length > 0 ? (
+          <ul className="about-branches">
+            {active.map((branch) => (
+              <li key={branch.id}>
+                <span className="about-branches__name">{branch.name}</span>
+                <span className="about-branches__address">{branch.address}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null,
+    },
+  ];
+
   return (
-    <div className="page">
-      <div className="container">
-        <nav className="breadcrumbs" aria-label="مسار التصفح">
-          <Link to="/">الرئيسية</Link>
-          <span className="breadcrumbs__sep">/</span>
-          <span aria-current="page">عن Pharmora</span>
-        </nav>
-
-        <header className="page-head">
-          <h1>عن Pharmora</h1>
-          <p>
-            Pharmora صيدلية سلسلة فروع تحت علامة واحدة. الكتالوج مشترك، وكل فرع يحدد سعره وتوافره، لأن
-            الصيدلية ليست مخزنًا واحدًا بل شبكة فروع تخدم مناطق مختلفة.
-          </p>
-        </header>
-
-        <div className="section-block" style={{ maxInlineSize: '62ch' }}>
-          <p className="lede">
-            الفكرة بسيطة: تعرف احتياجك، تختار فرعك، وترى السعر الحقيقي والتوافر قبل أن تطلب. لا أسعار
-            مُقدّرة، ولا توافر مفترض.
-          </p>
-          <p className="muted">
-            وراء الواجهة نظام يدير الدفعات وتواريخ الانتهاء ومخزون كل فرع، ويحجز الكمية عند الطلب حتى لا
-            يُباع آخر شريط مرتين. ولهذا تظهر بعض المنتجات متاحة في فرع وغير متاحة في آخر.
-          </p>
-          <div className="spec-list">
-            <div className="spec-list__row">
-              <dt>الكتالوج</dt>
-              <dd>منتج واحد ببيانات دواء موحّدة، وسعر مستقل لكل فرع.</dd>
-            </div>
-            <div className="spec-list__row">
-              <dt>الطلب</dt>
-              <dd>سلة مرتبطة بفرع واحد، ثم عنوان داخل منطقة تغطية، ثم خدمة توصيل.</dd>
-            </div>
-            <div className="spec-list__row">
-              <dt>الدفع</dt>
-              <dd>الدفع نقدًا عند الاستلام في النسخة الحالية.</dd>
-            </div>
-            <div className="spec-list__row">
-              <dt>الفروع</dt>
-              <dd>{active.length > 0 ? `${active.length} فرع منشور حاليًا.` : 'تُنشر الفروع من إدارة الصيدلية.'}</dd>
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: '0.8rem', flexWrap: 'wrap' }}>
-            <Link to="/products" className="btn btn--sm">
-              اكتشف المنتجات
-            </Link>
-            <Link to="/categories" className="btn btn--ghost btn--sm">
-              الأقسام
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ContentPage
+      crumb="عن Pharmora"
+      eyebrow="عن Pharmora"
+      title="صيدلية سلسلة فروع، بأسعار بتتغير بحسب الفرع"
+      lead="الكتالوج مشترك، وكل فرع بيحدد سعره وتوافره. الصفحة دي بتشرح إزاي النظام شغال، وإزاي السعر والتوافر اللي بتشوفهم بيرجعوا لفرعك إنت."
+      blocks={blocks}
+      ctaText="ابدأ من الكتالوج، واختار فرعك عشان تشوف السعر والتوافر الحقيقي."
+      ctaActions={[
+        { to: "/products", label: "تصفّح المنتجات" },
+        { to: "/offers", label: "فروق الأسعار بين الفروع", ghost: true },
+      ]}
+    />
   );
 }

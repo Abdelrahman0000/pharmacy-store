@@ -7,6 +7,7 @@ import { useBranch } from '../branch/BranchProvider';
 import { useAddToCart } from '../cart/useAddToCart';
 import { catalogApi } from '../../lib/endpoints';
 import { ProductMedia } from '../../components/ProductMedia';
+import { productPhoto } from '../../lib/productPhoto';
 import { Price } from '../../components/Price';
 import { QuantityStepper } from '../../components/QuantityStepper';
 import { EmptyState } from '../../components/EmptyState';
@@ -74,7 +75,25 @@ export function ProductPage() {
   }
 
   const branchOffer = entry.offers.find((offer) => offer.branchId === branchId) ?? null;
-  const related = entries.filter((item) => item.formKey === entry.formKey && item.product.id !== entry.product.id).slice(0, 4);
+  const related = entries
+    .filter((item) => item.product.id !== entry.product.id)
+    .map((item) => {
+      const sharedCategory = item.categoryKeys.some((key) => entry.categoryKeys.includes(key));
+      const sameForm = item.formKey === entry.formKey;
+      const sameMaker = item.product.manufacturer === entry.product.manufacturer;
+      const score = (sharedCategory ? 8 : 0) + (sameForm ? 4 : 0) + (sameMaker ? 2 : 0);
+
+      return { item, score };
+    })
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        new Date(b.item.product.createdAt).getTime() - new Date(a.item.product.createdAt).getTime(),
+    )
+    .slice(0, 5)
+    .map(({ item }) => item);
+  const categoryKey = entry.categoryKeys[0] ?? entry.formKey;
+  const categoryLabel = entry.categoryKeys.length > 0 ? entry.categoryLabel : entry.formLabel;
 
   return (
     <div className="page">
@@ -84,7 +103,7 @@ export function ProductPage() {
           <span className="breadcrumbs__sep">/</span>
           <Link to="/products">المنتجات</Link>
           <span className="breadcrumbs__sep">/</span>
-          <Link to={`/categories/${entry.formKey}`}>{entry.formLabel}</Link>
+          <Link to={`/categories/${categoryKey}`}>{categoryLabel}</Link>
           <span className="breadcrumbs__sep">/</span>
           <span aria-current="page">{entry.product.name}</span>
         </nav>
@@ -92,7 +111,7 @@ export function ProductPage() {
         <div className="product-detail">
           <div className="product-detail__media">
             <ProductMedia
-              imageUrl={entry.product.imageUrl}
+              imageUrl={productPhoto(entry.product)}
               dosageForm={entry.product.dosageForm}
               name={entry.product.name}
               ratio="square"
@@ -107,7 +126,7 @@ export function ProductPage() {
           </div>
 
           <div className="product-detail__info">
-            <p className="eyebrow eyebrow--plain">{entry.formLabel}</p>
+            <p className="eyebrow eyebrow--plain">{categoryLabel}</p>
             <h1 className="product-detail__title">{entry.product.name}</h1>
             <p className="product-detail__maker">{entry.product.manufacturer}</p>
 
@@ -159,6 +178,10 @@ export function ProductPage() {
               <div className="spec-list__row">
                 <dt>الشكل الدوائي</dt>
                 <dd>{entry.product.dosageForm}</dd>
+              </div>
+              <div className="spec-list__row">
+                <dt>القسم</dt>
+                <dd>{entry.product.categories.map((item) => item.nameAr).join('، ') || '—'}</dd>
               </div>
               <div className="spec-list__row">
                 <dt>الشركة المصنّعة</dt>

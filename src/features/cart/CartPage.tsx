@@ -5,6 +5,7 @@ import { useBranch } from '../branch/BranchProvider';
 import { useAuth } from '../auth/AuthProvider';
 import { QuantityStepper } from '../../components/QuantityStepper';
 import { ProductMedia } from '../../components/ProductMedia';
+import { productPhotoById } from '../../lib/productPhoto';
 import { Price } from '../../components/Price';
 import { EmptyState } from '../../components/EmptyState';
 
@@ -51,7 +52,7 @@ export function CartPage() {
                 {view.lines.map((line) => (
                   <div key={line.productId} className="cart-table__row">
                     <ProductMedia
-                      imageUrl={null}
+                      imageUrl={productPhotoById(line.productId)}
                       dosageForm={line.dosageForm}
                       name={line.name}
                       ratio="square"
@@ -88,8 +89,24 @@ export function CartPage() {
               <h2>ملخص الطلب</h2>
               <div className="summary__row">
                 <span>المجموع</span>
-                <Price value={view.subtotal} size="sm" />
+                {view.pricesUnavailable || view.hasUnpriced ? (
+                  <span className="muted">غير متاح دلوقتي</span>
+                ) : (
+                  <Price value={view.subtotal} size="sm" />
+                )}
               </div>
+              {view.pricesUnavailable ? (
+                <p className="notice" role="alert">
+                  تعذر تحميل أسعار المنتجات من الفرع، فمقدرناش نحسب الإجمالي. حدّث
+                  الصفحة قبل إتمام الطلب.
+                </p>
+              ) : null}
+              {!view.pricesUnavailable && view.hasUnpriced ? (
+                <p className="notice" role="alert">
+                  فيه منتجات في سلتك مش متاحة في الفرع المختار، فمقدرناش نحسب
+                  الإجمالي. راجع المنتجات أو غيّر الفرع.
+                </p>
+              ) : null}
               <div className="summary__row">
                 <span>التوصيل</span>
                 <span className="muted">يُحسب بحسب المنطقة</span>

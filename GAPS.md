@@ -81,12 +81,8 @@ the deployed site reads from the demo preview server.
 
 ## 3. CORS — resolved by same-origin routing
 
-The API still sends no CORS headers (`OPTIONS /products` returns `404`), so a
-browser cannot call `https://pharmacy-backend-lake.vercel.app` directly from
-another origin.
-
-That is not a production problem any more, because the storefront never calls the
-API host from the browser:
+The storefront never calls the API host from the browser, so it does not depend
+on CORS at all:
 
 - `vercel.json` rewrites `/api/:path*` to the backend host, so every request from
   the deployed site is same-origin and needs no preflight.
@@ -95,18 +91,19 @@ API host from the browser:
 - In development, `vite.config.ts` proxies `/api` to `VITE_DEV_API_TARGET` and
   strips the prefix, so the same client code works locally.
 
-Nothing in the client hardcodes the API host, so enabling CORS on the backend is
-optional, not required.
+Nothing in the client hardcodes the API host. The backend keeps an explicit
+allowlist built from `FRONTEND_URL` for anything that does call it cross-origin,
+and it refuses to start in production when that value is missing.
 
 ## 4. Gaps the UI works around
 
 | Gap | What the storefront does |
 | --- | --- |
-| No category model and no category endpoint | Categories are derived from `Product.dosageForm` (tablet, capsule, syrup, cream, drops, spray, …), labelled in Arabic in `src/lib/dosage.ts`. The section exists only for forms present in the catalogue. |
+| The backend now has real categories and a filtered catalogue endpoint, but the storefront still derives its sections from `Product.dosageForm` (tablet, capsule, syrup, cream, drops, spray, …) in `src/lib/dosage.ts` | The storefront's category pages keep working from dosage form until they are switched to `GET /categories` and `GET /products/filter`. That switch is a UI change, not a data change. |
 | No discount field on products or branch prices | The offers page shows no invented discounts. It lists products whose price genuinely differs between branches, with the difference and the cheapest branch, and says so. |
 | No product images in the data | One fixed product placeholder (`src/components/ProductMedia.tsx` → `src/lib/dosage.ts`), used for every product without `imageUrl`. Swapping it is a one-line change. |
-| Order history is read-only and has no live tracking | `/orders` and `/orders/:id` read from `GET /orders/mine` and `GET /orders/mine/:id`, so history follows the account across devices. There is no push or polling endpoint for live status, so the page shows the last state the server returned. Orders are also archived locally as a fallback when the request fails. |
-| No search, filter, sort or pagination on `/products` | The client loads the catalogue once and filters/sorts/paginates locally. This is stated on the search page. |
+| Order history is read-only and has no live tracking | `/orders` and `/orders/:id` read from `GET /orders/mine` and `GET /orders/mine/:id`, so history follows the account across devices. There is no push or polling endpoint for live status, so the page shows the last state the server returned. The list itself is always the server's answer; a locally archived copy is only used for a single order's detail page and is labelled as a copy saved on the device when the server cannot be reached. |
+| `GET /products/filter` now offers search, category, manufacturer, price, sort and pagination, but the storefront still filters the catalogue it loaded once | The client keeps filtering locally so the page stays responsive without a request per keystroke. Moving to the server-side filter is the next catalogue step and also removes the whole-catalogue load. |
 | Cart requires authentication | There is no guest cart. Adding an item while signed out sends the user to `/login?redirect=<current page>`, and the pending item is added to the server cart after sign-in (`src/features/cart/useAddToCart.ts`). |
 | Cart is bound to one branch | Adding an item from another branch returns `409`; the UI surfaces the message and asks the user to clear the cart. |
 | Prices only exist per branch (`BranchProduct`) | Until a branch is chosen, cards show the lowest price across branches with «من». Choosing a branch switches every price to that branch. |

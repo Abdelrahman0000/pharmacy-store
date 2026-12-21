@@ -1,112 +1,210 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { useCatalogue } from "./useCatalogue";
-import { useCatalogFilters } from "./useCatalogFilters";
-import { CatalogFilters } from "./CatalogFilters";
+import { buildEntry, type CatalogueEntry, type CategorySummary } from "./useCatalogue";
+import { useProductFilter } from "./useProductFilter";
+import { FilterPanel } from "./FilterPanel";
+import { usePresence } from "../ui/usePresence";
 import { ProductGrid } from "../../components/ProductGrid";
 import { EmptyState } from "../../components/EmptyState";
 import { useBranch } from "../branch/BranchProvider";
 import { useAddToCart } from "../cart/useAddToCart";
 import { useUi } from "../ui/UiProvider";
+import { categoryArt } from "../../lib/categories";
+import { toNumber } from "../../lib/format";
 import type { SortKey } from "./catalogTypes";
+import type { ProductFilterParams } from "../../types/api";
 
-const PAGE_SIZE = 12;
+const SORT_OPTIONS: { key: SortKey; label: string }[] = [
+  { key: "newest", label: "الأحدث" },
+  { key: "price-asc", label: "الأرخص" },
+  { key: "price-desc", label: "الأغلى" },
+  { key: "name", label: "أبجديًا" },
+];
+
+const PAGE_SIZE = 20;
+const MAX_LIMIT = 60;
 
 export function CatalogPage() {
-  const {
-    entries,
-    categories,
-    manufacturers,
-    isLoading,
-    isEmpty,
-    isError,
-    refetch,
-  } = useCatalogue();
   const { branchId, branch } = useBranch();
   const { openBranchPrompt } = useUi();
   const addToCart = useAddToCart();
-  const {
-    state,
-    results,
-    toggle,
-    setPrescriptionOnly,
-    setBranchOnly,
-    setSort,
-    reset,
-  } = useCatalogFilters(entries, branchId);
-  const [visible, setVisible] = useState(PAGE_SIZE);
   const [term, setTerm] = useState("");
+  const [query, setQuery] = useState("");
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [maker, setMaker] = useState<string | null>(null);
+  const [prescriptionOnly, setPrescriptionOnly] = useState(false);
+  const [branchOnly, setBranchOnly] = useState(false);
+  const [sort, setSort] = useState<SortKey>("newest");
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const sheet = usePresence(filtersOpen, 260);
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [priceRange, setPriceRange] = useState<{ min: number; max: number } | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(term.trim()), 300);
+
+    return () => clearTimeout(timer);
+  }, [term]);
+
+  const params = useMemo<ProductFilterParams>(
+    () => ({
+      q: query.length > 0 ? query : undefined,
+      category: selectedCategories.length > 0 ? selectedCategories.join(",") : undefined,
+      manufacturer: maker ?? undefined,
+      prescription: prescriptionOnly ? "true" : undefined,
+      availability: branchOnly && branchId !== null ? "inBranch" : undefined,
+      branchId: branchId ?? undefined,
+      minPrice: priceRange?.min,
+      maxPrice: priceRange?.max,
+      sort,
+      limit: Math.min(limit, MAX_LIMIT),
+      page: 1,
+    }),
+    [query, selectedCategories, maker, prescriptionOnly, branchOnly, branchId, priceRange, sort, limit],
+  );
+
+  const filter = useProductFilter(params);
+  const data = filter.data;
+
+  const entries = useMemo<CatalogueEntry[]>(
+    () =>
+      (data?.data ?? []).map((product) =>
+        buildEntry(
+          product,
+          product.offers.map((offer) => ({
+            branchProductId: offer.branchProductId,
+            branchId: offer.branchId,
+            branchName: offer.branchName,
+            price: toNumber(offer.price),
+          })),
+        ),
+      ),
+    [data],
+  );
+
+  const categories = useMemo<CategorySummary[]>(
+    () =>
+      (data?.facets.categories ?? []).map((category) => ({
+        key: category.key,
+        label: category.nameAr,
+        image: categoryArt(category.key),
+        count: category.count,
+      })),
+    [data],
+  );
+
+  const manufacturers = data?.facets.manufacturers ?? [];
+  const total = data?.meta.total ?? 0;
+  const priceBounds = useMemo(() => {
+    const min = data?.facets.price.min;
+    const max = data?.facets.price.max;
+    if (min === null || max === null || min === undefined || max === undefined) {
+      return null;
+    }
+    return { min: Math.floor(min), max: Math.ceil(max) };
+  }, [data]);
+  const priceValue = priceRange ?? priceBounds;
+  const hasFilters =
+    query.length > 0 ||
+    selectedCategories.length > 0 ||
+    maker !== null ||
+    prescriptionOnly ||
+    branchOnly ||
+    priceRange !== null;
 
   const activeCount =
-    state.forms.length +
-    state.makers.length +
-    (state.prescriptionOnly ? 1 : 0) +
-    (state.branchOnly ? 1 : 0);
+    selectedCategories.length +
+    (maker !== null ? 1 : 0) +
+    (prescriptionOnly ? 1 : 0) +
+    (branchOnly ? 1 : 0) +
+    (priceRange !== null ? 1 : 0);
 
-  const searched = useMemo(() => {
-    const query = term.trim().toLowerCase();
-    if (query.length === 0) {
-      return results;
-    }
-    return results.filter((entry) =>
-      [
-        entry.product.name,
-        entry.product.manufacturer,
-        entry.product.activeIngredient,
-        entry.product.strength,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
+  const toggleCategory = (key: string) => {
+    setLimit(PAGE_SIZE);
+    setSelectedCategories((current) =>
+      current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
     );
-  }, [results, term]);
+  };
 
-  const shown = searched.slice(0, visible);
+  const changeMaker = (value: string | null) => {
+    setLimit(PAGE_SIZE);
+    setMaker(value);
+  };
+
+  const changePrescription = (value: boolean) => {
+    setLimit(PAGE_SIZE);
+    setPrescriptionOnly(value);
+  };
+
+  const changeBranchOnly = (value: boolean) => {
+    setLimit(PAGE_SIZE);
+    setBranchOnly(value);
+  };
+
+  const changeSort = (value: SortKey) => {
+    setLimit(PAGE_SIZE);
+    setSort(value);
+  };
+
+  const reset = () => {
+    setTerm("");
+    setQuery("");
+    setSelectedCategories([]);
+    setMaker(null);
+    setPrescriptionOnly(false);
+    setBranchOnly(false);
+    setPriceRange(null);
+    setSort("newest");
+    setLimit(PAGE_SIZE);
+  };
 
   const activeChips = useMemo(() => {
     const chips: { key: string; label: string; remove: () => void }[] = [];
-    for (const key of state.forms) {
+
+    for (const key of selectedCategories) {
       const category = categories.find((item) => item.key === key);
       chips.push({
-        key: `form-${key}`,
+        key: `category-${key}`,
         label: category?.label ?? key,
-        remove: () => toggle("forms", key),
+        remove: () => toggleCategory(key),
       });
     }
-    for (const maker of state.makers) {
-      chips.push({
-        key: `maker-${maker}`,
-        label: maker,
-        remove: () => toggle("makers", maker),
-      });
+
+    if (maker !== null) {
+      chips.push({ key: "maker", label: maker, remove: () => changeMaker(null) });
     }
-    if (state.prescriptionOnly) {
+
+    if (prescriptionOnly) {
       chips.push({
         key: "rx",
         label: "بوصفة طبية فقط",
-        remove: () => setPrescriptionOnly(false),
+        remove: () => changePrescription(false),
       });
     }
-    if (state.branchOnly) {
+
+    if (branchOnly) {
       chips.push({
         key: "branch",
         label: "متوفر في فرعي",
-        remove: () => setBranchOnly(false),
+        remove: () => changeBranchOnly(false),
       });
     }
+
+    if (priceRange !== null) {
+      chips.push({
+        key: "price",
+        label: `السعر: ${Math.round(priceRange.min)} - ${Math.round(priceRange.max)} ج.م`,
+        remove: () => {
+          setLimit(PAGE_SIZE);
+          setPriceRange(null);
+        },
+      });
+    }
+
     return chips;
-  }, [
-    state.forms,
-    state.makers,
-    state.prescriptionOnly,
-    state.branchOnly,
-    categories,
-    toggle,
-    setPrescriptionOnly,
-    setBranchOnly,
-  ]);
+  }, [selectedCategories, categories, maker, prescriptionOnly, branchOnly, priceRange]);
 
   useEffect(() => {
     if (!filtersOpen) {
@@ -125,6 +223,12 @@ export function CatalogPage() {
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [filtersOpen]);
+
+  const showSkeleton = filter.isPending;
+  const showError = filter.isError;
+  const isEmptyCatalogue = !showSkeleton && !showError && total === 0 && !hasFilters;
+  const noResults = !showSkeleton && !showError && total === 0 && hasFilters;
+  const canLoadMore = total > entries.length && limit < MAX_LIMIT;
 
   return (
     <div className="page">
@@ -154,8 +258,8 @@ export function CatalogPage() {
               type="search"
               value={term}
               onChange={(event) => {
+                setLimit(PAGE_SIZE);
                 setTerm(event.target.value);
-                setVisible(PAGE_SIZE);
               }}
               placeholder="ابحث باسم المنتج أو الشركة..."
               aria-label="ابحث في المنتجات"
@@ -175,7 +279,7 @@ export function CatalogPage() {
 
         <div className="catalog__toolbar">
           <div className="catalog__count">
-            <strong>{searched.length}</strong> منتج
+            <strong>{total}</strong> منتج
             {branch ? (
               <>
                 <span className="catalog__dot" aria-hidden="true" />
@@ -203,8 +307,15 @@ export function CatalogPage() {
             <button
               type="button"
               className="btn btn--ghost btn--sm catalog__filters-toggle"
-              onClick={() => setFiltersOpen(true)}
-              aria-expanded={filtersOpen}
+              onClick={() => {
+                if (window.matchMedia("(max-width: 1000px)").matches) {
+                  setFiltersOpen(true);
+                  return;
+                }
+                setPanelOpen((open) => !open);
+              }}
+              aria-expanded={filtersOpen || panelOpen}
+              aria-controls="catalog-filters"
             >
               <SlidersHorizontal size={15} strokeWidth={1.8} />
               التصفية
@@ -213,19 +324,19 @@ export function CatalogPage() {
               ) : null}
             </button>
 
-            <label className="catalog__sort">
-              ترتيب
-              <select
-                className="select"
-                value={state.sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
-              >
-                <option value="newest">الأحدث</option>
-                <option value="price-asc">السعر: من الأقل</option>
-                <option value="price-desc">السعر: من الأعلى</option>
-                <option value="name">الاسم أبجديًا</option>
-              </select>
-            </label>
+            <div className="sort-switch" role="group" aria-label="ترتيب النتائج">
+              {SORT_OPTIONS.map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  className={`sort-switch__btn${sort === option.key ? " is-active" : ""}`}
+                  aria-pressed={sort === option.key}
+                  onClick={() => changeSort(option.key)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -253,9 +364,10 @@ export function CatalogPage() {
           </div>
         ) : null}
 
-        <div className="catalog">
+        <div className={`catalog${panelOpen ? "" : " catalog--panel-closed"}`}>
           <div
-            className={`catalog__filters${filtersOpen ? " catalog__filters--open" : ""}`}
+            id="catalog-filters"
+            className={`catalog__filters${sheet.mounted ? " is-mounted" : ""}${sheet.state === "open" ? " is-open" : ""}`}
           >
             <button
               type="button"
@@ -265,7 +377,7 @@ export function CatalogPage() {
             />
             <div className="catalog__filters-panel">
               <div className="catalog__filters-head">
-                <span>تصفية النتائج</span>
+                <span>التصفية</span>
                 <button
                   type="button"
                   className="icon-btn"
@@ -275,32 +387,34 @@ export function CatalogPage() {
                   <X size={17} strokeWidth={1.8} />
                 </button>
               </div>
-              <CatalogFilters
+              <FilterPanel
                 categories={categories}
                 manufacturers={manufacturers}
-                selectedForms={state.forms}
-                selectedMakers={state.makers}
-                prescriptionOnly={state.prescriptionOnly}
-                inBranchOnly={state.branchOnly}
-                onToggleForm={(key) => toggle("forms", key)}
-                onToggleMaker={(maker) => toggle("makers", maker)}
-                onPrescriptionChange={setPrescriptionOnly}
-                onBranchOnlyChange={setBranchOnly}
-                onReset={reset}
+                priceBounds={priceBounds}
+                priceValue={priceValue}
+                selectedCategories={selectedCategories}
+                selectedMaker={maker}
+                prescriptionOnly={prescriptionOnly}
+                inBranchOnly={branchOnly}
                 hasBranch={branchId !== null}
+                activeCount={activeCount}
+                resultCount={total}
+                onToggleCategory={toggleCategory}
+                onMakerChange={changeMaker}
+                onPrescriptionChange={changePrescription}
+                onBranchOnlyChange={changeBranchOnly}
+                onPriceChange={(next) => {
+                  setLimit(PAGE_SIZE);
+                  setPriceRange(next);
+                }}
+                onReset={reset}
+                onApply={() => setFiltersOpen(false)}
               />
-              <button
-                type="button"
-                className="btn btn--block catalog__filters-apply"
-                onClick={() => setFiltersOpen(false)}
-              >
-                عرض النتائج
-              </button>
             </div>
           </div>
 
           <div className="catalog__results">
-            {isLoading ? (
+            {showSkeleton ? (
               <div className="product-grid product-grid--4">
                 {[0, 1, 2, 3, 4, 5].map((key) => (
                   <div key={key} className="skeleton product-card-skeleton" />
@@ -308,19 +422,20 @@ export function CatalogPage() {
               </div>
             ) : null}
 
-            {!isLoading && isError ? (
+            {showError ? (
               <div className="notice" role="alert">
                 تعذر تحميل المنتجات من الخادم. اتأكد من الاتصال وحاول تاني.
                 <button
                   type="button"
                   className="btn btn--ghost btn--sm"
-                  onClick={() => refetch()}
+                  onClick={() => void filter.refetch()}
                 >
                   إعادة المحاولة
                 </button>
               </div>
             ) : null}
-            {!isLoading && !isError && isEmpty ? (
+
+            {isEmptyCatalogue ? (
               <EmptyState
                 eyebrow="الكتالوج"
                 title="الكتالوج فارغ الآن"
@@ -328,46 +443,59 @@ export function CatalogPage() {
               />
             ) : null}
 
-            {!isLoading && !isError && !isEmpty && searched.length === 0 ? (
+            {noResults ? (
               <EmptyState
                 eyebrow="لا نتائج"
                 title="لا يوجد منتج مطابق"
                 body="جرّب تعديل كلمة البحث أو إزالة بعض الفلاتر أو تغيير الفرع المحدد."
                 action={
-                  <button
-                    type="button"
-                    className="btn btn--ghost btn--sm"
-                    onClick={() => {
-                      setTerm("");
-                      reset();
-                    }}
-                  >
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={reset}>
                     مسح البحث والتصفية
                   </button>
                 }
               />
             ) : null}
 
-            {shown.length > 0 ? (
+            {entries.length > 0 ? (
               <ProductGrid
-                entries={shown}
+                entries={entries}
                 branchId={branchId}
                 onAdd={(id) => void addToCart(id)}
               />
             ) : null}
 
-            {searched.length > visible ? (
+            {canLoadMore ? (
               <div className="catalog__more">
                 <button
                   type="button"
                   className="btn btn--ghost"
-                  onClick={() => setVisible((current) => current + PAGE_SIZE)}
+                  onClick={() => setLimit((current) => Math.min(current + PAGE_SIZE, MAX_LIMIT))}
                 >
-                  عرض المزيد ({searched.length - visible})
+                  عرض المزيد ({total - entries.length})
                 </button>
               </div>
             ) : null}
+
+            {entries.length > 0 && total > entries.length && limit >= MAX_LIMIT ? (
+              <p className="catalog__count">
+                تُعرض أول {entries.length} منتج من {total}. ضيّق النتائج بالتصفية أو البحث.
+              </p>
+            ) : null}
           </div>
+        </div>
+
+        <div className="catalog-mobile-bar">
+          <button
+            type="button"
+            className="catalog-mobile-bar__btn"
+            onClick={() => setFiltersOpen(true)}
+            aria-controls="catalog-filters"
+            aria-expanded={filtersOpen}
+          >
+            <SlidersHorizontal size={17} strokeWidth={1.8} />
+            التصفية
+            {activeCount > 0 ? <span className="catalog__badge">{activeCount}</span> : null}
+          </button>
         </div>
       </div>
     </div>

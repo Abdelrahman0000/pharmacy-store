@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { productImage, PLACEHOLDER_IMAGE, resolveForm } from "../lib/dosage";
-import { artVariant } from "../lib/variant";
+import { resolveForm } from "../lib/dosage";
 
 type ProductMediaProps = {
   imageUrl: string | null;
@@ -12,53 +11,44 @@ type ProductMediaProps = {
   seed?: number;
 };
 
+function monogram(name: string): string {
+  const words = name
+    .replace(/[\d٠-٩]+/g, " ")
+    .split(/\s+/)
+    .filter((word) => word.length > 0);
+  return words.slice(0, 2).map((word) => Array.from(word)[0]).join("");
+}
+
 export function ProductMedia({
   imageUrl,
   dosageForm,
   name,
   ratio = "square",
   className,
-  priority,
-  seed,
 }: ProductMediaProps) {
-  const derivedSource = productImage(imageUrl, dosageForm);
-  const [override, setOverride] = useState<{ from: string; to: string } | null>(
-    null,
-  );
-  const source =
-    override && override.from === derivedSource ? override.to : derivedSource;
-  const variant = seed === undefined ? null : artVariant(seed);
+  const form = resolveForm(dosageForm);
+  const [failed, setFailed] = useState(false);
+  const mark = monogram(name);
+  const hasPhoto = Boolean(imageUrl) && !failed;
 
   return (
     <div
-      className={`product-media product-media--${ratio}${variant ? " product-media--art" : ""}${className ? ` ${className}` : ""}`}
-      style={
-        variant
-          ? {
-              ["--art-tint" as string]: variant.tint,
-              ["--art-hue" as string]: `${variant.hue}deg`,
-              ["--art-rotate" as string]: `${variant.rotate}deg`,
-              ["--art-scale" as string]: `${variant.scale}`,
-              ["--art-flip" as string]: `${variant.flip}`,
-              ["--art-x" as string]: `${variant.shiftX}%`,
-              ["--art-y" as string]: `${variant.shiftY}%`,
-            }
-          : undefined
-      }
+      className={`product-media product-media--${ratio}${hasPhoto ? " product-media--photo" : " product-media--empty"}${className ? ` ${className}` : ""}`}
     >
-      <img
-        src={source}
-        alt={name}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        onError={() => {
-          const formImage = resolveForm(dosageForm).image;
-          const next = source !== formImage ? formImage : PLACEHOLDER_IMAGE;
-          if (next !== source) {
-            setOverride({ from: derivedSource, to: next });
-          }
-        }}
-      />
+      {hasPhoto ? (
+        <img
+          src={imageUrl ?? ""}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <div className="product-media__fallback">
+          <span className="product-media__monogram">{mark}</span>
+          <span className="product-media__form">{form.label}</span>
+        </div>
+      )}
     </div>
   );
 }

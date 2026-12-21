@@ -1,9 +1,10 @@
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { catalogApi } from "../../lib/endpoints";
+import { categoryArt } from "../../lib/categories";
 import { resolveForm } from "../../lib/dosage";
 import { toNumber } from "../../lib/format";
-import type { BranchProduct, Product } from "../../types/api";
+import type { BranchProduct, Category, Product } from "../../types/api";
 
 export type Offer = {
   branchProductId: number;
@@ -19,6 +20,8 @@ export type CatalogueEntry = {
   maxPrice: number | null;
   formKey: string;
   formLabel: string;
+  categoryKeys: string[];
+  categoryLabel: string;
 };
 
 export type CategorySummary = {
@@ -38,9 +41,22 @@ export type Catalogue = {
   isEmpty: boolean;
 };
 
-function buildEntry(product: Product, offers: Offer[]): CatalogueEntry {
+export function priceForBranch(
+  entry: CatalogueEntry,
+  branchId: number | null,
+): number | null {
+  if (branchId === null) {
+    return null;
+  }
+
+  return entry.offers.find((offer) => offer.branchId === branchId)?.price ?? null;
+}
+
+export function buildEntry(product: Product, offers: Offer[]): CatalogueEntry {
   const form = resolveForm(product.dosageForm);
   const prices = offers.map((offer) => offer.price);
+  const categories = product.categories ?? [];
+
   return {
     product,
     offers,
@@ -48,6 +64,17 @@ function buildEntry(product: Product, offers: Offer[]): CatalogueEntry {
     maxPrice: prices.length > 0 ? Math.max(...prices) : null,
     formKey: form.key,
     formLabel: form.label,
+    categoryKeys: categories.map((category) => category.key),
+    categoryLabel: categories[0]?.nameAr ?? form.label,
+  };
+}
+
+export function toCategorySummary(category: Category): CategorySummary {
+  return {
+    key: category.key,
+    label: category.nameAr,
+    image: categoryArt(category.key, category.imageUrl),
+    count: category.productCount ?? 0,
   };
 }
 
@@ -61,6 +88,12 @@ export function useCatalogue(): Catalogue & { refetch: () => void } {
   const branchProductsQuery = useQuery({
     queryKey: ["branch-products"],
     queryFn: catalogApi.branchProducts,
+    staleTime: 60_000,
+  });
+
+  const categoriesQuery = useQuery({
+    queryKey: ["categories"],
+    queryFn: catalogApi.categories,
     staleTime: 60_000,
   });
 
@@ -85,20 +118,9 @@ export function useCatalogue(): Catalogue & { refetch: () => void } {
     );
     const byId = new Map(entries.map((entry) => [entry.product.id, entry]));
 
-    const categoryMap = new Map<string, CategorySummary>();
-    for (const entry of entries) {
-      const current = categoryMap.get(entry.formKey);
-      if (current) {
-        current.count += 1;
-      } else {
-        categoryMap.set(entry.formKey, {
-          key: entry.formKey,
-          label: entry.formLabel,
-          image: resolveForm(entry.product.dosageForm).image,
-          count: 1,
-        });
-      }
-    }
+    const categories = (categoriesQuery.data ?? [])
+      .map(toCategorySummary)
+      .filter((category) => category.count > 0);
 
     const manufacturers = Array.from(
       new Set(products.map((product) => product.manufacturer)),
@@ -107,12 +129,16 @@ export function useCatalogue(): Catalogue & { refetch: () => void } {
     return {
       entries,
       byId,
-      categories: Array.from(categoryMap.values()).sort(
-        (a, b) => b.count - a.count,
-      ),
+      categories,
       manufacturers,
-      isLoading: productsQuery.isLoading || branchProductsQuery.isLoading,
-      isError: productsQuery.isError || branchProductsQuery.isError,
+      isLoading:
+        productsQuery.isLoading ||
+        branchProductsQuery.isLoading ||
+        categoriesQuery.isLoading,
+      isError:
+        productsQuery.isError ||
+        branchProductsQuery.isError ||
+        categoriesQuery.isError,
       isEmpty:
         !productsQuery.isLoading &&
         !productsQuery.isError &&
@@ -125,33 +151,20 @@ export function useCatalogue(): Catalogue & { refetch: () => void } {
     branchProductsQuery.data,
     branchProductsQuery.isLoading,
     branchProductsQuery.isError,
+    categoriesQuery.data,
+    categoriesQuery.isLoading,
+    categoriesQuery.isError,
   ]);
 
   const refetchProducts = productsQuery.refetch;
   const refetchBranchProducts = branchProductsQuery.refetch;
+  const refetchCategories = categoriesQuery.refetch;
 
   const refetch = useCallback(() => {
     void refetchProducts();
     void refetchBranchProducts();
-  }, [refetchProducts, refetchBranchProducts]);
+    void refetchCategories();
+  }, [refetchProducts, refetchBranchProducts, refetchCategories]);
 
   return { ...catalogue, refetch };
-}
-
-export function priceForBranch(
-  entry: CatalogueEntry,
-  branchId: number | null,
-): number | null {
-  if (branchId === null) {
-    return null;
-  }
-  const offer = entry.offers.find((item) => item.branchId === branchId);
-  return offer ? offer.price : null;
-}
-
-export function availableAt(
-  entry: CatalogueEntry,
-  branchId: number | null,
-): boolean {
-  return priceForBranch(entry, branchId) !== null;
 }
