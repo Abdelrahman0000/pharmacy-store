@@ -1,3 +1,15 @@
+[data-theme='dark'] {
+  --paper: var(--card);
+}
+
+[data-theme='dark'] .auth-shell__aside {
+  background: var(--solid-dark);
+}
+
+[data-theme='dark'] .auth-alert--info {
+  border-color: var(--border);
+}
+
 [data-theme='dark'] .auth-note {
   border-color: var(--border);
 }
