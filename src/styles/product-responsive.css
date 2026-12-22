@@ -1,0 +1,135 @@
+.product-grid {
+  min-inline-size: 0;
+}
+
+.product-card {
+  min-inline-size: 0;
+}
+
+.product-card__link {
+  min-inline-size: 0;
+}
+
+.product-card__body {
+  min-inline-size: 0;
+}
+
+.product-card__meta,
+.product-card__name,
+.product-card__maker,
+.product-card__price {
+  min-inline-size: 0;
+}
+
+.product-card__meta span {
+  min-inline-size: 0;
+}
+
+.product-card__name {
+  overflow-wrap: anywhere;
+}
+
+.product-card__maker {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .product-grid--4,
+  .product-grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .product-card {
+    border-radius: var(--r-md, 14px);
+  }
+
+  .product-card .product-media {
+    block-size: clamp(112px, 34vw, 148px);
+  }
+
+  .product-card__body {
+    gap: 0.25rem;
+    padding: 0.6rem 0.65rem 0.75rem;
+  }
+
+  .product-card__meta {
+    flex-wrap: wrap;
+    gap: 0.2rem 0.3rem;
+    font-size: 0.68rem;
+    line-height: 1.45;
+  }
+
+  .product-card__name {
+    min-block-size: 3em;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .product-card__maker {
+    font-size: 0.7rem;
+  }
+
+  .product-card__price {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.4rem;
+    margin-block-start: 0.25rem;
+    font-size: 0.88rem;
+  }
+
+  .product-card__branches {
+    font-size: 0.65rem;
+  }
+
+  .product-card__flag {
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    max-inline-size: calc(100% - 3rem);
+    padding: 0.18rem 0.42rem;
+    font-size: 0.62rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .product-grid--4,
+  .product-grid--3 {
+    gap: 0.55rem;
+  }
+
+  .product-card .product-media {
+    block-size: 108px;
+  }
+
+  .product-card__body {
+    padding: 0.5rem 0.55rem 0.65rem;
+  }
+
+  .product-card__name {
+    font-size: 0.8rem;
+  }
+
+  .product-card__price {
+    font-size: 0.82rem;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .product-card .product-card__add {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card {
+    animation: none;
+    transition: none;
+  }
+
+  .product-card .product-media img {
+    transition: none;
+  }
+}
