@@ -2,6 +2,19 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
 }
 
+@media (max-width: 1000px) {
+  .catalog {
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%;
+  }
+
+  .catalog__results {
+    grid-column: 1 / -1;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+}
+
 @media (max-width: 760px) {
   .catalog-head {
     grid-template-columns: minmax(0, 1fr);
