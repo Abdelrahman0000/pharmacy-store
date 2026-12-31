@@ -5,6 +5,7 @@ import { formatDateTime, formatMoney, formatWindow } from "../../lib/format";
 import { Price } from "../../components/Price";
 import { EmptyState } from "../../components/EmptyState";
 import { useBranch } from "../branch/BranchProvider";
+import { CustomerOrderChat } from "../chat/CustomerOrderChat";
 
 export function OrderPage() {
   const { id } = useParams<{ id: string }>();
@@ -113,6 +114,8 @@ export function OrderPage() {
                 التوصيل يتم من هذا الفرع، وأي استفسار عن الطلب يتوجه له.
               </p>
             </div>
+
+            {source === "server" ? <CustomerOrderChat orderId={order.id} orderNumber={order.orderNumber} /> : null}
 
             <div className="panel">
               <h2>المنتجات</h2>
