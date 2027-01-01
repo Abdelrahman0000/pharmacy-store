@@ -102,7 +102,7 @@ and it refuses to start in production when that value is missing.
 | The backend now has real categories and a filtered catalogue endpoint, but the storefront still derives its sections from `Product.dosageForm` (tablet, capsule, syrup, cream, drops, spray, …) in `src/lib/dosage.ts` | The storefront's category pages keep working from dosage form until they are switched to `GET /categories` and `GET /products/filter`. That switch is a UI change, not a data change. |
 | No discount field on products or branch prices | The offers page shows no invented discounts. It lists products whose price genuinely differs between branches, with the difference and the cheapest branch, and says so. |
 | No product images in the data | One fixed product placeholder (`src/components/ProductMedia.tsx` → `src/lib/dosage.ts`), used for every product without `imageUrl`. Swapping it is a one-line change. |
-| Order history is read-only and has no live tracking | `/orders` and `/orders/:id` read from `GET /orders/mine` and `GET /orders/mine/:id`, so history follows the account across devices. There is no push or polling endpoint for live status, so the page shows the last state the server returned. The list itself is always the server's answer; a locally archived copy is only used for a single order's detail page and is labelled as a copy saved on the device when the server cannot be reached. |
+| Order history has no live tracking | `/orders` and `/orders/:id` read from the authenticated customer order endpoints. A customer can cancel a server-backed `PENDING` order through `PATCH /orders/mine/:id/cancel`; other statuses remain non-cancellable from the storefront. There is no push or polling endpoint for live status, so the page shows the last state the server returned. |
 | `GET /products/filter` now offers search, category, manufacturer, price, sort and pagination, but the storefront still filters the catalogue it loaded once | The client keeps filtering locally so the page stays responsive without a request per keystroke. Moving to the server-side filter is the next catalogue step and also removes the whole-catalogue load. |
 | Cart requires authentication | There is no guest cart. Adding an item while signed out sends the user to `/login?redirect=<current page>`, and the pending item is added to the server cart after sign-in (`src/features/cart/useAddToCart.ts`). |
 | Cart is bound to one branch | Adding an item from another branch returns `409`; the UI surfaces the message and asks the user to clear the cart. |
@@ -157,3 +157,14 @@ Run it with `npm run api` (port 4000) and the app with `npm run dev`.
 - Mobile navigation: the drawer covers the full viewport height at 390, 365 and
   360, body scroll is locked while it is open, and Escape closes it.
 - No console errors on the pages above.
+
+
+## Current repository status — 2027-01-01
+
+This document contains historical deployment observations from December 2026. Do not treat the endpoint counts, live data counts, or deployment SHA above as a current production check.
+
+- Customer cancellation of a `PENDING` order is implemented in storefront main and calls the backend cancellation endpoint. The UI does not offer cancellation after the order leaves `PENDING`.
+- Customer chat and its UI dependencies have been removed. Chat is permanently out of scope.
+- Prescription-only products remain blocked from online checkout until a complete prescription upload, pharmacist-review, and order-linking workflow is implemented. The block must not be removed as a UI-only change.
+- Product unit-of-sale conversion is not yet implemented. Inventory quantities must not be reinterpreted or converted without a migration and a verified conversion rule per product.
+- Production readiness requires confirming the deployed commit SHA against the current `main` SHA and completing a test-environment order flow. This document alone is not deployment evidence.
