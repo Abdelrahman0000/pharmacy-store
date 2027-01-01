@@ -1,13 +1,22 @@
 import { Link, useParams } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMyOrder } from "./useMyOrders";
 import { STATUS_FLOW, statusLabel } from "./statusLabels";
 import { formatDateTime, formatMoney, formatWindow } from "../../lib/format";
 import { Price } from "../../components/Price";
 import { EmptyState } from "../../components/EmptyState";
 import { useBranch } from "../branch/BranchProvider";
+import { customerOrdersApi } from "../../lib/endpoints";
 
 export function OrderPage() {
   const { id } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
+  const cancelMutation = useMutation({
+    mutationFn: () => customerOrdersApi.cancel(Number(id)),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["my-orders"] });
+    },
+  });
   const { order, isLoading, source } = useMyOrder(Number(id));
   const { branches } = useBranch();
   const orderBranch = order
@@ -185,6 +194,28 @@ export function OrderPage() {
             </div>
             {order.customerNotes ? (
               <p className="summary__note">ملاحظات: {order.customerNotes}</p>
+            ) : null}
+            {source === "server" && order.status === "PENDING" ? (
+              <div className="summary__note">
+                <p>يمكنك إلغاء الطلب قبل بدء تجهيزه.</p>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  disabled={cancelMutation.isPending}
+                  onClick={() => {
+                    if (window.confirm("هل تريد إلغاء الطلب؟ سيتم تحرير الكمية المحجوزة من المخزون.")) {
+                      cancelMutation.mutate();
+                    }
+                  }}
+                >
+                  {cancelMutation.isPending ? "جارٍ إلغاء الطلب…" : "إلغاء الطلب"}
+                </button>
+                {cancelMutation.isError ? (
+                  <p role="alert" className="notice">
+                    تعذر إلغاء الطلب. حدّث الصفحة وحاول مرة أخرى.
+                  </p>
+                ) : null}
+              </div>
             ) : null}
           </aside>
         </div>
