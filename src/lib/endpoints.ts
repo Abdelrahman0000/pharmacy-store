@@ -114,6 +114,8 @@ export const customerOrdersApi = {
       .then((r) => r.data),
   get: (id: number) =>
     api.get<CustomerOrderDetail>(`/orders/mine/${id}`).then((r) => r.data),
+  cancel: (id: number) =>
+    api.patch(`/orders/mine/${id}/cancel`).then((r) => r.data),
 };
 
 export const notificationsApi = {
