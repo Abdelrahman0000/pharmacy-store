@@ -7,6 +7,7 @@ import { Price } from "../../components/Price";
 import { EmptyState } from "../../components/EmptyState";
 import { useBranch } from "../branch/BranchProvider";
 import { customerOrdersApi } from "../../lib/endpoints";
+import { errorMessage } from "../../lib/http";
 
 export function OrderPage() {
   const { id } = useParams<{ id: string }>();
@@ -14,7 +15,10 @@ export function OrderPage() {
   const cancelMutation = useMutation({
     mutationFn: () => customerOrdersApi.cancel(Number(id)),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["my-orders"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["my-orders"] }),
+        queryClient.invalidateQueries({ queryKey: ["my-orders", Number(id)] }),
+      ]);
     },
   });
   const { order, isLoading, source } = useMyOrder(Number(id));
@@ -212,7 +216,7 @@ export function OrderPage() {
                 </button>
                 {cancelMutation.isError ? (
                   <p role="alert" className="notice">
-                    تعذر إلغاء الطلب. حدّث الصفحة وحاول مرة أخرى.
+                    تعذر إلغاء الطلب: {errorMessage(cancelMutation.error)}
                   </p>
                 ) : null}
               </div>
